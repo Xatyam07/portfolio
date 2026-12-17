@@ -22,10 +22,29 @@ export interface ProjectHighlight {
   detail: string;
 }
 
+export interface ArchitectureNode {
+  id: string;
+  label: string;
+  tech: string;
+  description: string;
+}
+
+export interface ProjectCaseStudy {
+  problem: string;
+  solution: string;
+  challenges: string[];
+  features: string[];
+  infrastructure: string[];
+  outcomes: string[];
+  architecture: ArchitectureNode[];
+}
+
 export interface Project {
   id: string;
   title: string;
   subtitle?: string;
+  category?: string;
+  categories?: string[];
   description: string;
   techStack: string[];
   liveUrl?: string;
@@ -35,9 +54,11 @@ export interface Project {
   githubUrl?: string;
   npmUrl?: string;
   image: string;
+  deviceFrame?: boolean;
   featured: boolean;
   disabled?: boolean;
   highlights?: ProjectHighlight[];
+  caseStudy?: ProjectCaseStudy;
 }
 
 export interface Certificate {
@@ -45,6 +66,7 @@ export interface Certificate {
   issuer: string;
   date: string;
   image: string;
+  category?: string;
   credentialId?: string;
   verifyUrl?: string;
   pdfUrl?: string;
@@ -69,6 +91,7 @@ export interface SkillCategory {
 export interface Skill {
   name: string;
   icon: string;
+  usedIn?: string[];
 }
 
 export interface Testimonial {
