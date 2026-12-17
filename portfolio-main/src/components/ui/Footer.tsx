@@ -8,6 +8,14 @@ export function Footer() {
           &copy; {new Date().getFullYear()} {personalInfo.name}. All rights reserved.
         </p>
         <div className="flex items-center gap-6">
+          <a
+            href={personalInfo.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-[#a1a1aa]/60 hover:text-red-400 transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]"
+          >
+            Resume
+          </a>
           {personalInfo.socials.map((social) => (
             <a
               key={social.platform}

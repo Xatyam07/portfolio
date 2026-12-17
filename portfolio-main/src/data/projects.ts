@@ -98,6 +98,99 @@ export const projects: Project[] = [
   },
 
   {
+    id: "homesphere-ai",
+    title: "HomeSphere AI",
+    subtitle: "AI-Powered Home Services Platform",
+    description:
+      "HomeSphere AI is an intelligent home services platform designed to simplify the discovery and booking of professional household services through a modern, user-friendly digital experience.",
+
+    techStack: [
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Artificial Intelligence",
+      "Vercel",
+    ],
+
+    liveUrl: "https://homesphereai.vercel.app/",
+    image: "/projects/homesphere-ai.png",
+    featured: true,
+
+    highlights: [
+      {
+        icon: "Sparkles",
+        label: "AI-Powered Assistance",
+        detail: "Intelligent fault diagnosis and service guidance",
+      },
+      {
+        icon: "Globe",
+        label: "Service Discovery",
+        detail: "Simplifies finding professional household services",
+      },
+      {
+        icon: "Zap",
+        label: "Seamless Booking",
+        detail: "Modern, user-friendly service booking experience",
+      },
+      {
+        icon: "ShieldCheck",
+        label: "Live Platform",
+        detail: "Deployed and accessible online on Vercel",
+      },
+    ],
+  },
+
+  {
+    id: "guardianx",
+    title: "GuardianX",
+    subtitle: "Real-Time Android Parental Control & Digital Safety Application",
+    description:
+      "GuardianX is a consent-based native Android parental control and digital safety application featuring dedicated Parent and Child applications, real-time GPS location tracking, digital wellbeing analytics, device online/offline status monitoring, notification synchronization, WebRTC remote assistance, WebSocket communication, and an integrated APK update delivery system.",
+
+    techStack: [
+      "Kotlin",
+      "Jetpack Compose",
+      "Material 3",
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "WebRTC",
+      "WebSockets",
+      "Render",
+      "Vercel",
+    ],
+
+    websiteUrl: "https://guardiany.vercel.app/",
+    downloadUrl: "https://guardiany.vercel.app/",
+    downloadLabel: "Download App",
+    image: "/projects/guardianx.png",
+    featured: true,
+
+    highlights: [
+      {
+        icon: "Smartphone",
+        label: "Parent & Child Apps",
+        detail: "Dedicated native Android apps with consent-based safety",
+      },
+      {
+        icon: "MapPin",
+        label: "Real-Time GPS & Status",
+        detail: "Live location tracking and device online/offline monitoring",
+      },
+      {
+        icon: "Activity",
+        label: "Digital Wellbeing & Sync",
+        detail: "App usage analytics and notification synchronization",
+      },
+      {
+        icon: "Zap",
+        label: "WebRTC & WebSockets",
+        detail: "Remote assistance, real-time sync, and integrated APK updates",
+      },
+    ],
+  },
+
+  {
     id: "foodbridge",
     title: "FoodBridge",
     description:

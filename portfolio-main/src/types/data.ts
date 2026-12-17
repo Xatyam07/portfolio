@@ -25,15 +25,29 @@ export interface ProjectHighlight {
 export interface Project {
   id: string;
   title: string;
+  subtitle?: string;
   description: string;
   techStack: string[];
   liveUrl?: string;
+  websiteUrl?: string;
+  downloadUrl?: string;
+  downloadLabel?: string;
   githubUrl?: string;
   npmUrl?: string;
   image: string;
   featured: boolean;
   disabled?: boolean;
   highlights?: ProjectHighlight[];
+}
+
+export interface Certificate {
+  title: string;
+  issuer: string;
+  date: string;
+  image: string;
+  credentialId?: string;
+  verifyUrl?: string;
+  pdfUrl?: string;
 }
 
 export interface Experience {

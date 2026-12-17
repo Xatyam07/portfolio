@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText } from "lucide-react";
+import { FileText, Download } from "lucide-react";
 import { personalInfo } from "~/data/personal";
 import { AnimatedSection } from "~/components/ui/AnimatedSection";
 
@@ -22,7 +22,7 @@ export function ResumeCTA() {
             Download my resume for a detailed look at my experience, skills,
             and education.
           </p>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a
               href={personalInfo.resumeUrl}
               target="_blank"
@@ -31,6 +31,14 @@ export function ResumeCTA() {
             >
               <FileText size={18} />
               View Resume
+            </a>
+            <a
+              href={personalInfo.resumeUrl}
+              download="Satyam_Mishra_Resume.pdf"
+              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-medium text-white rounded-lg bg-red-500 shadow-lg shadow-red-500/20 transition-all duration-300 hover:bg-red-600"
+            >
+              <Download size={18} />
+              Download Resume
             </a>
           </div>
         </div>

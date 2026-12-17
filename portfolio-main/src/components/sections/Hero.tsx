@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight, Copy, Check } from "lucide-react";
+import { ArrowDown, ArrowRight, Copy, Check, FileText } from "lucide-react";
 import { useState } from "react";
 import { personalInfo } from "~/data/personal";
 import { fadeInUp, staggerContainer } from "~/lib/motion";
@@ -88,6 +88,16 @@ export function Hero() {
           >
             Let&apos;s Connect
             <ArrowRight size={16} />
+          </a>
+
+          <a
+            href={personalInfo.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 bg-white/5 text-[#fafafa] text-sm font-medium transition-all duration-300 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300"
+          >
+            <FileText size={16} />
+            Resume
           </a>
 
           <button

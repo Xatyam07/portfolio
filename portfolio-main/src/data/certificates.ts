@@ -1,4 +1,15 @@
-export const certificates = [
+import { Certificate } from "~/types/data";
+
+export const certificates: Certificate[] = [
+  {
+    title: "Digital Skills Readiness Program — Java Full Stack",
+    issuer: "Wipro Limited (TalentNext)",
+    date: "July – October 2026",
+    image: "/certificates/wipro-talentnext-java.png",
+    credentialId: "TNext-SE-2026-J_261910444",
+    pdfUrl: "/certificates/TNext-SE-2026-J_261910444_Satyam_Mishra.pdf",
+  },
+
   {
     title: "Oracle AI Foundations Associate",
     issuer: "Oracle University",

@@ -21,8 +21,8 @@ export const achievements = [
 
   {
     company: "DsaStats",
-    role: "Full Stack Intern",
-    date: "Dec 2024 - Present",
+    role: "Full Stack Developer Intern",
+    date: "Jan 2025 – Feb 2026",
     banner: "/company/dsastats-banner.png",
     image: "/achievements/dsastats.jpeg",
     description:

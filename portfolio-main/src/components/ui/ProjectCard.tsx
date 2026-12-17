@@ -17,6 +17,8 @@ import {
   Mic,
   Activity,
   BarChart,
+  Download,
+  Smartphone,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -37,6 +39,7 @@ const highlightIcons: Record<string, LucideIcon> = {
   Mic,
   Activity,
   BarChart,
+  Smartphone,
 };
 
 interface ProjectCardProps {
@@ -76,7 +79,7 @@ export function ProjectCard({
 
       <div className="p-6">
         <div className="mb-4">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h3
               className={cn(
                 "text-xl font-semibold transition-colors",
@@ -87,6 +90,12 @@ export function ProjectCard({
             >
               {project.title}
             </h3>
+
+            {project.subtitle && (
+              <span className="text-xs font-medium text-red-400/90">
+                {project.subtitle}
+              </span>
+            )}
 
             {isDisabled && (
               <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[#555]">
@@ -177,6 +186,30 @@ export function ProjectCard({
               >
                 <ExternalLink size={16} />
                 Live Demo
+              </a>
+            )}
+
+            {project.websiteUrl && (
+              <a
+                href={project.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 text-sm text-[#a1a1aa] hover:text-red-400 transition-colors"
+              >
+                <Globe size={16} />
+                Visit Website
+              </a>
+            )}
+
+            {project.downloadUrl && (
+              <a
+                href={project.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 text-sm text-[#a1a1aa] hover:text-red-400 transition-colors"
+              >
+                <Download size={16} />
+                {project.downloadLabel ?? "Download App"}
               </a>
             )}
           </div>

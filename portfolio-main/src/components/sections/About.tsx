@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Wrench } from "lucide-react";
+import { Wrench, GraduationCap } from "lucide-react";
 import { personalInfo } from "~/data/personal";
 import { AnimatedSection } from "~/components/ui/AnimatedSection";
 import { SectionHeading } from "~/components/ui/SectionHeading";
@@ -121,6 +121,38 @@ export function About({ profileImages = [] }: AboutProps) {
                   Building Useful Tools
                 </p>
               </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Education */}
+        <div className="mt-12">
+          <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-[#fafafa]">
+            <GraduationCap size={20} className="text-red-400" />
+            Education
+          </h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="glass rounded-xl p-5 transition-all duration-300 hover:shadow-[0_0_20px_rgba(239,68,68,0.12)]">
+              <p className="font-semibold text-[#fafafa]">
+                Pranveer Singh Institute of Technology
+              </p>
+              <p className="mt-1 text-sm text-red-400">
+                B.Tech in Computer Science Engineering
+              </p>
+              <p className="mt-1 text-xs text-[#a1a1aa]/80">
+                GPA: 7.2 &middot; Oct 2023 – Present &middot; Kanpur, India
+              </p>
+            </div>
+            <div className="glass rounded-xl p-5 transition-all duration-300 hover:shadow-[0_0_20px_rgba(239,68,68,0.12)]">
+              <p className="font-semibold text-[#fafafa]">
+                S.R. Education Centre
+              </p>
+              <p className="mt-1 text-sm text-red-400">
+                CISCE Intermediate &amp; High School
+              </p>
+              <p className="mt-1 text-xs text-[#a1a1aa]/80">
+                Intermediate: 66.7% (2022) &middot; High School: 81.5% (2020)
+              </p>
             </div>
           </div>
         </div>

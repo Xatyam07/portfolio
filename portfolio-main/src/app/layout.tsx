@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Lora, Playfair_Display } from "next/font/google";
 import { siteConfig } from "~/data/site-config";
+import { personalInfo } from "~/data/personal";
 import { StarField } from "~/components/effects/StarField";
 import { Navbar } from "~/components/ui/Navbar";
 import { Footer } from "~/components/ui/Footer";
@@ -64,6 +65,20 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${lora.variable} font-sans antialiased bg-[#0a0a0a] text-[#fafafa]`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: personalInfo.name,
+              jobTitle: personalInfo.title,
+              url: siteConfig.url,
+              email: personalInfo.email,
+              sameAs: personalInfo.socials.map((s) => s.url),
+            }),
+          }}
+        />
         <StarField />
         <Navbar />
         <main className="relative z-10 pt-16">

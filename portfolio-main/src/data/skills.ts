@@ -6,10 +6,9 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       { name: "Python", icon: "https://skillicons.dev/icons?i=py" },
       { name: "Java", icon: "https://skillicons.dev/icons?i=java" },
-      { name: "C++", icon: "https://skillicons.dev/icons?i=cpp" },
+      { name: "Kotlin", icon: "https://skillicons.dev/icons?i=kotlin" },
       { name: "JavaScript", icon: "https://skillicons.dev/icons?i=js" },
       { name: "TypeScript", icon: "https://skillicons.dev/icons?i=ts" },
-      { name: "Dart", icon: "https://skillicons.dev/icons?i=dart" },
       { name: "SQL", icon: "/icons/sql.svg" },
       { name: "Bash", icon: "/icons/bash.svg" },
     ],
