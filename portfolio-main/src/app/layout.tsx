@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Lora, Playfair_Display } from "next/font/google";
+import { Inter, JetBrains_Mono, Lora, Playfair_Display, Space_Grotesk } from "next/font/google";
 import { siteConfig } from "~/data/site-config";
 import { personalInfo } from "~/data/personal";
-import { StarField } from "~/components/effects/StarField";
+import { projects } from "~/data/projects";
+import { ThemeProvider } from "~/components/providers/ThemeProvider";
 import { Navbar } from "~/components/ui/Navbar";
 import { Footer } from "~/components/ui/Footer";
+import { CommandPalette } from "~/components/ui/CommandPalette";
 import "./globals.css";
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space",
+  subsets: ["latin"],
+});
 
 const inter = Inter({
   variable: "--font-inter",
@@ -38,7 +45,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: siteConfig.title,
   description: siteConfig.description,
-  authors: [{ name: siteConfig.author }],
+  authors: [{ name: siteConfig.author, url: siteConfig.url }],
+  alternates: {
+    canonical: siteConfig.url,
+  },
   openGraph: {
     title: siteConfig.title,
     description: siteConfig.description,
@@ -60,31 +70,56 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        name: personalInfo.name,
+        jobTitle: personalInfo.title,
+        url: siteConfig.url,
+        email: personalInfo.email,
+        sameAs: personalInfo.socials.map((s) => s.url),
+        alumniOf: [
+          {
+            "@type": "CollegeOrUniversity",
+            name: "Pranveer Singh Institute of Technology",
+          },
+          {
+            "@type": "EducationalOrganization",
+            name: "S.R. Education Centre",
+          },
+        ],
+      },
+      ...projects.slice(0, 4).map((p) => ({
+        "@type": "SoftwareApplication",
+        name: p.title,
+        description: p.description,
+        url: p.liveUrl ?? p.websiteUrl ?? siteConfig.url,
+        applicationCategory: p.category ?? "DeveloperApplication",
+        author: {
+          "@type": "Person",
+          name: personalInfo.name,
+        },
+      })),
+    ],
+  };
+
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" data-theme="dark" className="scroll-smooth">
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${lora.variable} font-sans antialiased bg-[#0a0a0a] text-[#fafafa]`}
+        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${lora.variable} font-sans antialiased bg-tech-grid min-h-screen`}
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              name: personalInfo.name,
-              jobTitle: personalInfo.title,
-              url: siteConfig.url,
-              email: personalInfo.email,
-              sameAs: personalInfo.socials.map((s) => s.url),
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        <StarField />
-        <Navbar />
-        <main className="relative z-10 pt-16">
-          {children}
-        </main>
-        <Footer />
+        <ThemeProvider>
+          <Navbar />
+          <CommandPalette />
+          <main className="relative z-10">{children}</main>
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

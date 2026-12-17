@@ -30,9 +30,8 @@ export const experiences = [
     location: "Remote · Part-Time Internship",
     period: "20 June 2026 – 20 August 2026",
     achievements: [
-      "Selected as a Data Analyst Intern at Bluestock Fintech. Working remotely with the fintech team to gain practical experience in data analysis, business insights, reporting, and data-driven decision-making within a dynamic startup environment.",
-      "Key Responsibilities: Data Analysis, Data Visualization, Business Insights, Reporting & Analytics, Fintech Data Operations, and Team Collaboration.",
-      "Status: Current Internship (Salary: Undisclosed)",
+      "Selected as a Data Analyst Intern at Bluestock Fintech, working remotely on data analysis, business insights, reporting, and data-driven decision-making.",
+      "Contributed to data visualization, reporting & analytics, and fintech data operations.",
     ],
     technologies: [
       "Data Analysis",

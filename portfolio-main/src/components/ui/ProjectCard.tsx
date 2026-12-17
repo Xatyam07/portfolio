@@ -3,7 +3,7 @@
 import Image from "next/image";
 import {
   ExternalLink,
-  Package,
+  Github,
   Sparkles,
   ShieldCheck,
   Zap,
@@ -19,8 +19,8 @@ import {
   BarChart,
   Download,
   Smartphone,
+  ArrowUpRight,
 } from "lucide-react";
-
 import type { LucideIcon } from "lucide-react";
 import type { Project } from "~/types/data";
 import { cn } from "~/lib/cn";
@@ -45,99 +45,120 @@ const highlightIcons: Record<string, LucideIcon> = {
 interface ProjectCardProps {
   project: Project;
   featured?: boolean;
+  onOpenCaseStudy?: (project: Project) => void;
   className?: string;
 }
 
 export function ProjectCard({
   project,
   featured = false,
+  onOpenCaseStudy,
   className,
 }: ProjectCardProps) {
-  const isDisabled = project.disabled;
-
   return (
-    <div
+    <article
       className={cn(
-        "group overflow-hidden rounded-xl glass transition-all duration-300",
-        isDisabled
-          ? "opacity-40 cursor-not-allowed"
-          : "glass-hover hover:-translate-y-2 hover:shadow-[0_0_40px_rgba(239,68,68,0.15)]",
+        "group ei-card ei-card-hover flex flex-col overflow-hidden rounded-2xl",
         featured && "md:col-span-2",
         className
       )}
     >
+      {/* Visual Preview */}
       {project.image && (
-        <div className="relative h-56 w-full overflow-hidden">
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+        <div
+          className={cn(
+            "relative w-full overflow-hidden border-b border-[var(--ei-border)] bg-[#070B14]",
+            featured ? "h-60 sm:h-72" : "h-52"
+          )}
+        >
+          {project.deviceFrame ? (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0B1120] via-[#070B14] to-[#111827] p-4">
+              <div className="relative h-full w-full max-w-xl overflow-hidden rounded-xl border-2 border-slate-700/80 shadow-[0_0_40px_rgba(0,217,255,0.14)]">
+                <div className="flex items-center gap-1.5 border-b border-slate-800 bg-slate-900/90 px-3 py-1.5">
+                  <Smartphone size={12} className="text-[#00D9FF]" />
+                  <span className="font-mono text-[10px] text-slate-300">
+                    GuardianX · Android Parent &amp; Child Suite
+                  </span>
+                </div>
+                <div className="relative h-[calc(100%-26px)] w-full">
+                  <Image
+                    src={project.image}
+                    alt={`${project.title} application preview`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <Image
+              src={project.image}
+              alt={`${project.title} screenshot`}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          )}
+
+          {project.category && (
+            <span className="absolute top-3 left-3 rounded-full border border-[var(--ei-accent-primary)]/40 bg-[#070B14]/85 px-3 py-1 font-mono text-[11px] font-medium text-[#00D9FF] backdrop-blur-md">
+              {project.category}
+            </span>
+          )}
         </div>
       )}
 
-      <div className="p-6">
-        <div className="mb-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <h3
-              className={cn(
-                "text-xl font-semibold transition-colors",
-                isDisabled
-                  ? "text-[#555]"
-                  : "text-[#fafafa] group-hover:text-red-400"
-              )}
-            >
-              {project.title}
-            </h3>
-
-            {project.subtitle && (
-              <span className="text-xs font-medium text-red-400/90">
-                {project.subtitle}
-              </span>
-            )}
-
-            {isDisabled && (
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[#555]">
-                Soon
-              </span>
-            )}
+      {/* Body */}
+      <div className="flex flex-1 flex-col justify-between p-6">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--ei-accent-primary)]/30 bg-[var(--ei-accent-primary)]/10 font-mono text-xs font-bold text-[var(--ei-accent-primary)]">
+                {project.title.slice(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <h3 className="font-display text-xl font-bold text-[var(--ei-text-primary)] group-hover:text-[var(--ei-accent-primary)] transition-colors">
+                  {project.title}
+                </h3>
+                {project.subtitle && (
+                  <p className="text-xs text-[var(--ei-text-secondary)]">
+                    {project.subtitle}
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
 
-          <p
-            className={cn(
-              "mt-2 text-sm leading-relaxed",
-              isDisabled ? "text-[#444]" : "text-[#a1a1aa]"
-            )}
-          >
+          <p className="mt-3 text-sm leading-relaxed text-[var(--ei-text-secondary)]">
             {project.description}
           </p>
-        </div>
 
-        {featured &&
-          project.highlights &&
-          project.highlights.length > 0 && (
-            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Key Engineering Features */}
+          {project.highlights && project.highlights.length > 0 && (
+            <div
+              className={cn(
+                "mt-4 grid gap-2.5",
+                featured ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
+              )}
+            >
               {project.highlights.map((highlight) => {
                 const Icon = highlightIcons[highlight.icon];
-
                 return (
                   <div
                     key={highlight.label}
-                    className="flex items-start gap-3 rounded-lg border border-white/[0.06] bg-white/[0.03] p-3"
+                    className="flex items-start gap-2.5 rounded-xl border border-[var(--ei-border)] bg-[var(--ei-bg-primary)]/50 p-3"
                   >
                     {Icon && (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-red-500/10">
-                        <Icon size={16} className="text-red-400" />
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--ei-accent-primary)]/10">
+                        <Icon size={14} className="text-[var(--ei-accent-primary)]" />
                       </div>
                     )}
-
                     <div>
-                      <p className="text-sm font-medium text-[#fafafa]">
+                      <p className="text-xs font-semibold text-[var(--ei-text-primary)]">
                         {highlight.label}
                       </p>
-
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#a1a1aa]">
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--ei-text-secondary)]">
                         {highlight.detail}
                       </p>
                     </div>
@@ -147,44 +168,30 @@ export function ProjectCard({
             </div>
           )}
 
-        <div className="mb-4 flex flex-wrap gap-2">
-          {project.techStack.map((tech) => (
-            <span
-              key={tech}
-              className={cn(
-                "rounded-full border px-3 py-1 text-xs font-mono",
-                isDisabled
-                  ? "border-white/5 bg-white/[0.02] text-[#444]"
-                  : "border-white/10 bg-white/5 text-[#a1a1aa]"
-              )}
-            >
-              {tech}
-            </span>
-          ))}
+          {/* Tech Stack */}
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {project.techStack.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-lg border border-[var(--ei-border)] bg-[var(--ei-bg-primary)]/60 px-2.5 py-1 font-mono text-[11px] text-[var(--ei-text-secondary)]"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
         </div>
 
-        {!isDisabled && (
-          <div className="flex flex-wrap gap-4">
-            {project.npmUrl && (
-              <a
-                href={project.npmUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-sm text-[#a1a1aa] hover:text-red-400 transition-colors"
-              >
-                <Package size={16} />
-                npm
-              </a>
-            )}
-
+        {/* Actions */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ei-border)] pt-4">
+          <div className="flex flex-wrap items-center gap-3">
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-sm text-[#a1a1aa] hover:text-red-400 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ei-accent-primary)] px-3.5 py-2 text-xs font-semibold text-[#070B14] transition-opacity hover:opacity-90"
               >
-                <ExternalLink size={16} />
+                <ExternalLink size={13} />
                 Live Demo
               </a>
             )}
@@ -194,9 +201,9 @@ export function ProjectCard({
                 href={project.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-sm text-[#a1a1aa] hover:text-red-400 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ei-accent-primary)] px-3.5 py-2 text-xs font-semibold text-[#070B14] transition-opacity hover:opacity-90"
               >
-                <Globe size={16} />
+                <Globe size={13} />
                 Visit Website
               </a>
             )}
@@ -206,16 +213,38 @@ export function ProjectCard({
                 href={project.downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-sm text-[#a1a1aa] hover:text-red-400 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ei-accent-primary)]/40 bg-[var(--ei-accent-primary)]/10 px-3.5 py-2 text-xs font-semibold text-[var(--ei-accent-primary)] transition-colors hover:bg-[var(--ei-accent-primary)]/20"
               >
-                <Download size={16} />
+                <Download size={13} />
                 {project.downloadLabel ?? "Download App"}
               </a>
             )}
+
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ei-border)] bg-[var(--ei-bg-primary)]/60 px-3 py-2 text-xs font-medium text-[var(--ei-text-secondary)] hover:border-[var(--ei-border-hover)] hover:text-[var(--ei-text-primary)] transition-colors"
+              >
+                <Github size={13} />
+                GitHub
+              </a>
+            )}
           </div>
-        )}
+
+          {project.caseStudy && onOpenCaseStudy && (
+            <button
+              type="button"
+              onClick={() => onOpenCaseStudy(project)}
+              className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--ei-accent-secondary)] hover:text-[var(--ei-accent-primary)] transition-colors cursor-pointer"
+            >
+              View Case Study
+              <ArrowUpRight size={14} />
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </article>
   );
 }
-

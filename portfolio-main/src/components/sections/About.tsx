@@ -3,16 +3,19 @@
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Wrench, GraduationCap } from "lucide-react";
+import {
+  GraduationCap,
+  Cpu,
+  Compass,
+  ShieldCheck,
+  Target,
+  MapPin,
+  Code2,
+  UserCheck,
+} from "lucide-react";
 import { personalInfo } from "~/data/personal";
 import { AnimatedSection } from "~/components/ui/AnimatedSection";
 import { SectionHeading } from "~/components/ui/SectionHeading";
-
-const stats = [
-  { value: "4+", label: "Years Experience" },
-  { value: "20+", label: "Projects Delivered" },
-  { value: "20+", label: "Happy Clients" },
-];
 
 interface AboutProps {
   profileImages?: string[];
@@ -27,133 +30,194 @@ export function About({ profileImages = [] }: AboutProps) {
     setCurrentIndex((prev) => (prev + 1) % imageCount);
   }, [imageCount]);
 
-  // Auto-advance every 3s when multiple images
   useEffect(() => {
     if (!hasMultiple) return;
-    const timer = setInterval(nextImage, 3000);
+    const timer = setInterval(nextImage, 3500);
     return () => clearInterval(timer);
   }, [hasMultiple, nextImage]);
 
   return (
     <AnimatedSection id="about">
-      <div className="mx-auto max-w-4xl">
-        <SectionHeading title="About Me" subtitle="Get to know me better" />
-        <div className="grid gap-10 md:grid-cols-2 items-center">
-          {/* Profile photo / carousel */}
-          <div className="aspect-square rounded-2xl bg-white/5 border border-white/10 relative overflow-hidden group">
-            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-red-500/20 to-orange-500/20 blur-xl opacity-50 z-0" />
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading
+          eyebrow="Engineering Profile"
+          title="About Me"
+          subtitle="Structured overview of my engineering background, focus areas, and academic foundation"
+        />
 
-            {imageCount === 0 ? (
-              <div className="relative z-10 w-full h-full flex items-center justify-center">
-                <span className="text-[#a1a1aa]/60 text-sm font-mono">
-                  Profile Photo
-                </span>
-              </div>
-            ) : (
-              <div className="relative z-10 w-full h-full">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentIndex}
-                    initial={hasMultiple ? { opacity: 0, scale: 1.05 } : false}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
-                    className="absolute inset-0"
-                  >
-                    <Image
-                      src={profileImages[currentIndex]}
-                      alt={`Profile photo ${currentIndex + 1}`}
-                      fill
-                      className="object-cover rounded-2xl"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      priority={currentIndex === 0}
-                    />
-                  </motion.div>
-                </AnimatePresence>
-
-                {/* Dot indicators */}
-                {hasMultiple && (
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-                    {profileImages.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setCurrentIndex(i)}
-                        className={`h-2 rounded-full transition-all duration-300 ${
-                          i === currentIndex
-                            ? "bg-white w-6"
-                            : "bg-white/40 hover:bg-white/60 w-2"
-                        }`}
-                        aria-label={`Go to image ${i + 1}`}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <p className="text-[#a1a1aa] leading-relaxed text-base">
-              {personalInfo.bio}
-            </p>
-            <div className="mt-8 grid grid-cols-2 gap-4">
-              {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="glass rounded-lg p-4 text-center transition-all duration-300 hover:shadow-[0_0_20px_rgba(239,68,68,0.15)]"
-                >
-                  <p className="text-2xl font-bold text-[#fafafa]">
-                    {stat.value}
-                  </p>
-                  <p className="text-sm text-[#a1a1aa]/60 mt-1">
-                    {stat.label}
-                  </p>
+        <div className="grid gap-4 md:grid-cols-12">
+          {/* Card 1: Professional Introduction + Profile Carousel (spans 7 cols) */}
+          <div className="md:col-span-7 ei-card ei-card-hover rounded-2xl p-6 flex flex-col sm:flex-row gap-6 items-center">
+            <div className="relative h-44 w-44 shrink-0 overflow-hidden rounded-2xl border border-[var(--ei-border)] bg-[var(--ei-bg-secondary)]">
+              {imageCount === 0 ? (
+                <div className="flex h-full w-full items-center justify-center font-mono text-xs text-[var(--ei-text-secondary)]">
+                  SM
                 </div>
-              ))}
+              ) : (
+                <>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentIndex}
+                      initial={hasMultiple ? { opacity: 0 } : false}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.45 }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={profileImages[currentIndex]}
+                        alt={`Satyam Mishra portrait ${currentIndex + 1}`}
+                        fill
+                        sizes="176px"
+                        className="object-cover"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                  {hasMultiple && (
+                    <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+                      {profileImages.map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setCurrentIndex(i)}
+                          aria-label={`View photo ${i + 1}`}
+                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            i === currentIndex
+                              ? "w-5 bg-[var(--ei-accent-primary)]"
+                              : "w-1.5 bg-white/50"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
 
-              {/* Building Tools card */}
-              <a
-                href="#projects"
-                className="glass rounded-lg p-4 text-center transition-all duration-300 hover:shadow-[0_0_20px_rgba(239,68,68,0.15)] group/card flex flex-col items-center justify-center"
-              >
-                <Wrench className="w-6 h-6 text-red-400 group-hover/card:rotate-12 transition-transform duration-300" />
-                <p className="text-sm text-[#a1a1aa]/60 mt-2">
-                  Building Useful Tools
-                </p>
-              </a>
+            <div>
+              <div className="flex items-center gap-2 font-mono text-xs text-[var(--ei-accent-primary)]">
+                <UserCheck size={14} />
+                <span>PROFESSIONAL INTRODUCTION</span>
+              </div>
+              <h3 className="mt-2 font-display text-xl font-semibold text-[var(--ei-text-primary)]">
+                {personalInfo.name}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ei-text-secondary)]">
+                {personalInfo.bio}
+              </p>
             </div>
           </div>
-        </div>
 
-        {/* Education */}
-        <div className="mt-12">
-          <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-[#fafafa]">
-            <GraduationCap size={20} className="text-red-400" />
-            Education
-          </h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="glass rounded-xl p-5 transition-all duration-300 hover:shadow-[0_0_20px_rgba(239,68,68,0.12)]">
-              <p className="font-semibold text-[#fafafa]">
-                Pranveer Singh Institute of Technology
-              </p>
-              <p className="mt-1 text-sm text-red-400">
-                B.Tech in Computer Science Engineering
-              </p>
-              <p className="mt-1 text-xs text-[#a1a1aa]/80">
-                GPA: 7.2 &middot; Oct 2023 – Present &middot; Kanpur, India
-              </p>
+          {/* Card 2: Educational Background (spans 5 cols) */}
+          <div className="md:col-span-5 ei-card ei-card-hover rounded-2xl p-6">
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--ei-accent-secondary)]">
+              <GraduationCap size={14} />
+              <span>EDUCATIONAL BACKGROUND</span>
             </div>
-            <div className="glass rounded-xl p-5 transition-all duration-300 hover:shadow-[0_0_20px_rgba(239,68,68,0.12)]">
-              <p className="font-semibold text-[#fafafa]">
-                S.R. Education Centre
-              </p>
-              <p className="mt-1 text-sm text-red-400">
-                CISCE Intermediate &amp; High School
-              </p>
-              <p className="mt-1 text-xs text-[#a1a1aa]/80">
-                Intermediate: 66.7% (2022) &middot; High School: 81.5% (2020)
-              </p>
+            <div className="mt-4 space-y-4">
+              <div className="border-l-2 border-[var(--ei-accent-primary)]/50 pl-3.5">
+                <p className="text-sm font-semibold text-[var(--ei-text-primary)]">
+                  Pranveer Singh Institute of Technology
+                </p>
+                <p className="text-xs text-[var(--ei-accent-primary)]">
+                  B.Tech in Computer Science Engineering
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-[var(--ei-text-secondary)]">
+                  GPA: 7.2 &middot; Oct 2023 – Present &middot; Kanpur, India
+                </p>
+              </div>
+              <div className="border-l-2 border-[var(--ei-accent-secondary)]/50 pl-3.5">
+                <p className="text-sm font-semibold text-[var(--ei-text-primary)]">
+                  S.R. Education Centre, Kanpur
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-[var(--ei-text-secondary)]">
+                  CISCE Intermediate: 66.7% (2022)
+                </p>
+                <p className="font-mono text-[11px] text-[var(--ei-text-secondary)]">
+                  CISCE High School: 81.5% (2020)
+                </p>
+              </div>
             </div>
+          </div>
+
+          {/* Card 3: Engineering Interests */}
+          <div className="md:col-span-4 ei-card ei-card-hover rounded-2xl p-5">
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--ei-accent-primary)]">
+              <Compass size={14} />
+              <span>ENGINEERING INTERESTS</span>
+            </div>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ei-text-secondary)]">
+              Distributed web architectures, real-time WebRTC/WebSocket systems,
+              multimodal AI/ML pipelines, and practical application security.
+            </p>
+          </div>
+
+          {/* Card 4: Current Technical Focus */}
+          <div className="md:col-span-4 ei-card ei-card-hover rounded-2xl p-5">
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--ei-accent-success)]">
+              <Cpu size={14} />
+              <span>CURRENT TECHNICAL FOCUS</span>
+            </div>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ei-text-secondary)]">
+              Production Next.js + FastAPI backends, PostgreSQL schema design,
+              native Android engineering with Kotlin &amp; Jetpack Compose, and
+              cloud deployment on Vercel &amp; Render.
+            </p>
+          </div>
+
+          {/* Card 5: Development Philosophy */}
+          <div className="md:col-span-4 ei-card ei-card-hover rounded-2xl p-5">
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--ei-accent-secondary)]">
+              <ShieldCheck size={14} />
+              <span>DEVELOPMENT PHILOSOPHY</span>
+            </div>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ei-text-secondary)]">
+              End-to-end SDLC ownership—pairing clean, maintainable interfaces
+              with secure REST APIs, predictable data flows, and observable
+              deployments.
+            </p>
+          </div>
+
+          {/* Card 6: Career Objectives */}
+          <div className="md:col-span-4 ei-card ei-card-hover rounded-2xl p-5">
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--ei-accent-primary)]">
+              <Target size={14} />
+              <span>CAREER OBJECTIVES</span>
+            </div>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ei-text-secondary)]">
+              Targeting Software Engineering, Full Stack, Backend, or AI
+              Engineering roles where I can ship reliable products at scale.
+            </p>
+          </div>
+
+          {/* Card 7: Location & Availability */}
+          <div className="md:col-span-4 ei-card ei-card-hover rounded-2xl p-5">
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--ei-accent-success)]">
+              <MapPin size={14} />
+              <span>LOCATION &amp; AVAILABILITY</span>
+            </div>
+            <p className="mt-2.5 text-sm font-medium text-[var(--ei-text-primary)]">
+              {personalInfo.location}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--ei-text-secondary)]">
+              Available for remote internships, full-time SDE roles (2027
+              grad), and collaborative engineering projects.
+            </p>
+          </div>
+
+          {/* Card 8: Problem-Solving Experience */}
+          <div className="md:col-span-4 ei-card ei-card-hover rounded-2xl p-5">
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--ei-accent-secondary)]">
+              <Code2 size={14} />
+              <span>PROBLEM-SOLVING</span>
+            </div>
+            <p className="mt-2.5 text-sm font-medium text-[var(--ei-text-primary)]">
+              300+ DSA Problems Solved
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--ei-text-secondary)]">
+              Consistent algorithmic practice across LeetCode &amp; GeeksforGeeks
+              alongside OS, DBMS, Cryptography, and Computer Networks.
+            </p>
           </div>
         </div>
       </div>
