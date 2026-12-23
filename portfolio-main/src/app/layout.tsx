@@ -9,6 +9,7 @@ import { ScrollProgress } from "~/components/ui/ScrollProgress";
 import { Navbar } from "~/components/ui/Navbar";
 import { CommandPalette } from "~/components/ui/CommandPalette";
 import { Footer } from "~/components/ui/Footer";
+import { CustomCursor } from "~/components/ui/CustomCursor";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -104,8 +105,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${lora.variable} antialiased bg-[#050811] text-[#f8fafc]`}
+        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${lora.variable} antialiased bg-[#0B0B0F] text-[#F4F2EA]`}
       >
+        <CustomCursor />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

@@ -20,19 +20,20 @@ export function RecruiterModeView() {
     "https://www.linkedin.com/in/satyam-mishra-786by4/";
 
   return (
-    <div className="pt-24 pb-20 px-4 md:px-6 bg-ei-grid min-h-screen">
+    <div className="pt-24 pb-20 px-4 md:px-6 bg-[#0a0a0f] min-h-screen">
       <div className="mx-auto max-w-6xl space-y-10">
         {/* Top Executive Summary Card with Photo 2 */}
         <div className="ei-panel rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-2xl border border-[var(--ei-cyan)]/40 bg-[#050811]">
+            <div className="w-28 shrink-0 overflow-hidden rounded-xl border border-[#f5f2ea]/15 bg-[#0a0a0f]">
               <Image
                 src="/profile/recruiter-formal.webp"
-                alt="Satyam Mishra formal corporate portrait"
-                fill
+                alt="Satyam Mishra"
+                width={1238}
+                height={1536}
                 priority
-                sizes="96px"
-                className="object-cover object-top"
+                sizes="112px"
+                className="w-full h-auto object-contain"
               />
             </div>
 

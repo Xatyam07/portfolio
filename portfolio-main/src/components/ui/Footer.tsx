@@ -2,19 +2,21 @@ import { personalInfo } from "~/data/personal";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--ei-border)] bg-[#050811] py-8 px-4 md:px-6">
-      <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-4">
-        <p className="font-mono text-xs text-[#94a3b8]">
-          &copy; {new Date().getFullYear()} {personalInfo.name} &mdash;{" "}
-          {personalInfo.title}
+    <footer className="border-t border-[#24242B] bg-[#0B0B0F] py-8 px-5 md:px-10">
+      <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-[11px] tracking-[0.15em] text-[#A4A4A9]">
+        <p className="text-[#F4F2EA]/80">
+          Designed with intention. Engineered for reality.
         </p>
-        <div className="flex flex-wrap items-center gap-5">
+        <p className="uppercase">
+          SM<span className="text-[#FF7138]">.</span> &mdash; Kanpur, India
+        </p>
+        <div className="flex items-center gap-5 uppercase">
           <a
             href={personalInfo.resumeUrl}
             download="Satyam_Mishra_Resume.pdf"
-            className="font-mono text-xs text-[var(--ei-cyan)] hover:underline"
+            className="text-[#FF7138] hover:underline"
           >
-            Resume (PDF)
+            Resume
           </a>
           {personalInfo.socials.map((social) => (
             <a
@@ -22,7 +24,7 @@ export function Footer() {
               href={social.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-xs text-[#94a3b8] hover:text-[var(--ei-cyan)] transition-colors"
+              className="hover:text-[#F4F2EA] transition-colors"
             >
               {social.platform}
             </a>

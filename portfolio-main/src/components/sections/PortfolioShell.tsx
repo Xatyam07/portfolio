@@ -2,9 +2,9 @@
 
 import { usePortfolioMode } from "~/components/providers/ModeProvider";
 import { Hero } from "~/components/sections/Hero";
-import { VenueVerseFlagship } from "~/components/sections/VenueVerseFlagship";
-import { EngineeringCommandCentre } from "~/components/sections/EngineeringCommandCentre";
+import { MetroJourney } from "~/components/sections/MetroJourney";
 import { Projects } from "~/components/sections/Projects";
+import { TechEcosystem } from "~/components/sections/TechEcosystem";
 import { Experience } from "~/components/sections/Experience";
 import { Certificate } from "~/components/sections/Certificate";
 import { ContactSection } from "~/components/sections/ContactSection";
@@ -16,10 +16,7 @@ interface PortfolioShellProps {
   githubRepos: GitHubRepo[];
 }
 
-export function PortfolioShell({
-  githubProfile,
-  githubRepos,
-}: PortfolioShellProps) {
+export function PortfolioShell({}: PortfolioShellProps) {
   const { mode } = usePortfolioMode();
 
   if (mode === "recruiter") {
@@ -29,12 +26,9 @@ export function PortfolioShell({
   return (
     <>
       <Hero />
-      <VenueVerseFlagship />
-      <EngineeringCommandCentre
-        githubProfile={githubProfile}
-        githubRepos={githubRepos}
-      />
+      <MetroJourney />
       <Projects />
+      <TechEcosystem />
       <Experience />
       <Certificate />
       <ContactSection />

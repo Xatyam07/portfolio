@@ -2,13 +2,15 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Mail, Copy, Check, Github, Linkedin, Download, FileText, X, ExternalLink } from "lucide-react";
+import { Mail, Copy, Check, Github, Linkedin, Download, FileText, X, ExternalLink, Briefcase } from "lucide-react";
 import { personalInfo } from "~/data/personal";
 import { ContactForm } from "~/components/ui/ContactForm";
+import { usePortfolioMode } from "~/components/providers/ModeProvider";
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const { setMode } = usePortfolioMode();
 
   useEffect(() => {
     if (!resumeOpen) return;
@@ -35,64 +37,68 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="py-20 md:py-28 px-4 md:px-6 border-t border-[var(--ei-border)]"
+      className="border-t border-[#24242B] bg-[#0B0B0F] py-24 md:py-32 px-5 md:px-10"
     >
-      <div className="mx-auto max-w-7xl space-y-10">
+      <div className="mx-auto max-w-7xl space-y-12">
         <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-[var(--ei-cyan)]">
-            Executive Profile &amp; Contact
-          </span>
-          <h2 className="mt-2 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#f8fafc]">
-            Connect &amp; Collaborate
+          <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#FF7138]">
+            Final Scene &middot; Contact
+          </p>
+          <h2 className="mt-3 font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-0.03em] text-[#F4F2EA]">
+            Let&apos;s build something meaningful.
           </h2>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-5 ei-panel rounded-2xl p-6 flex flex-col justify-between gap-6">
-            <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center sm:items-start gap-5">
-              <div className="relative h-36 w-28 shrink-0 overflow-hidden rounded-2xl border border-[var(--ei-cyan)]/35 bg-[#050811] shadow-lg">
-                <Image
-                  src="/profile/recruiter-formal.webp"
-                  alt="Satyam Mishra formal corporate portrait"
-                  fill
-                  sizes="112px"
-                  className="object-cover object-top"
-                />
-              </div>
+        <div className="grid gap-8 lg:grid-cols-12 items-stretch">
+          {/* Left: Professional Profile with Photo 2 */}
+          <div className="lg:col-span-5 rounded-2xl border border-[#24242B] bg-[#111116] p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="space-y-6">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#FF7138]">
+                For Recruiters &amp; Collaborators
+              </p>
 
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  Open to SDE &amp; Full Stack Roles
-                </span>
-                <h3 className="mt-2 font-display text-xl font-bold text-[#f8fafc]">
-                  Satyam Mishra
-                </h3>
-                <p className="mt-0.5 font-mono text-xs text-[var(--ei-cyan)]">
-                  Software Engineer | Full Stack | AI &amp; Cybersecurity
-                </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#94a3b8]">
-                  B.Tech CSE (2027) &middot; Lead Developer of VenueVerse (200+
-                  registered users) &middot; Wipro TalentNext Java Full Stack
-                  certified.
-                </p>
+              <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start gap-5">
+                <div className="w-32 sm:w-36 shrink-0 overflow-hidden rounded-xl border border-[#24242B] bg-[#0B0B0F]">
+                  <Image
+                    src="/profile/recruiter-formal.webp"
+                    alt="Satyam Mishra"
+                    width={1238}
+                    height={1536}
+                    sizes="144px"
+                    className="w-full h-auto object-contain"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="font-display text-2xl font-bold text-[#F4F2EA]">
+                    {personalInfo.name}
+                  </h3>
+                  <p className="font-mono text-xs text-[#FF7138]">
+                    {personalInfo.title}
+                  </p>
+                  <ul className="space-y-1.5 pt-2 text-xs sm:text-sm text-[#A4A4A9]">
+                    <li>&mdash; Open to full-time &amp; internship roles</li>
+                    <li>&mdash; Full-stack, AI, Android &amp; security systems</li>
+                    <li>&mdash; Lead Developer, VenueVerse &middot; 2027 B.Tech CSE</li>
+                  </ul>
+                </div>
               </div>
             </div>
 
-            <div className="space-y-3 border-t border-[var(--ei-border)] pt-4">
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--ei-border)] bg-[#050811]/70 px-3.5 py-2.5">
+            <div className="space-y-4 border-t border-[#24242B] pt-5">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#24242B] bg-[#0B0B0F] px-3.5 py-2.5">
                 <a
                   href={`mailto:${personalInfo.email}`}
-                  className="inline-flex items-center gap-2 text-xs font-mono text-[#f8fafc] hover:text-[var(--ei-cyan)] truncate"
+                  className="inline-flex items-center gap-2 font-mono text-xs text-[#F4F2EA] hover:text-[#FF7138] truncate"
                 >
-                  <Mail size={14} className="text-[var(--ei-cyan)] shrink-0" />
+                  <Mail size={14} className="text-[#FF7138] shrink-0" />
                   {personalInfo.email}
                 </a>
                 <button
                   type="button"
                   onClick={copyEmail}
                   aria-label="Copy email"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--ei-border)] px-2.5 py-1 font-mono text-[11px] text-[#94a3b8] hover:text-[#f8fafc] cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#24242B] px-2.5 py-1 font-mono text-[11px] text-[#A4A4A9] hover:text-[#F4F2EA] cursor-pointer shrink-0"
                 >
                   {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                   {copied ? "Copied" : "Copy"}
@@ -103,7 +109,7 @@ export function ContactSection() {
                 <a
                   href={personalInfo.resumeUrl}
                   download="Satyam_Mishra_Resume.pdf"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--ei-cyan)] px-4 py-2.5 text-xs font-semibold text-[#050811] hover:opacity-90"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F4F2EA] px-5 py-2.5 text-xs font-semibold text-[#0B0B0F] hover:bg-[#FF7138] transition-colors"
                 >
                   <Download size={14} />
                   Download Resume
@@ -111,17 +117,25 @@ export function ContactSection() {
                 <button
                   type="button"
                   onClick={() => setResumeOpen(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--ei-border)] bg-[#050811] px-4 py-2.5 text-xs font-medium text-[#f8fafc] hover:border-[var(--ei-cyan)]/40 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#24242B] px-4 py-2.5 text-xs font-medium text-[#F4F2EA] hover:border-[#FF7138] cursor-pointer"
                 >
                   <FileText size={14} />
                   Preview
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("recruiter")}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#24242B] px-4 py-2.5 text-xs font-medium text-[#F4F2EA] hover:border-[#FF7138] cursor-pointer"
+                >
+                  <Briefcase size={14} />
+                  Recruiter Mode
                 </button>
                 <a
                   href={githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub"
-                  className="inline-flex items-center justify-center rounded-xl border border-[var(--ei-border)] bg-[#050811] px-3 py-2.5 text-[#94a3b8] hover:text-[#f8fafc]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#24242B] text-[#A4A4A9] hover:border-[#FF7138] hover:text-[#F4F2EA]"
                 >
                   <Github size={15} />
                 </a>
@@ -130,7 +144,7 @@ export function ContactSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="inline-flex items-center justify-center rounded-xl border border-[var(--ei-border)] bg-[#050811] px-3 py-2.5 text-[#94a3b8] hover:text-[#f8fafc]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#24242B] text-[#A4A4A9] hover:border-[#FF7138] hover:text-[#F4F2EA]"
                 >
                   <Linkedin size={15} />
                 </a>
@@ -138,60 +152,61 @@ export function ContactSection() {
             </div>
           </div>
 
-          <div className="lg:col-span-7">
-            <ContactForm defaultCategory="Job opportunity" />
+          {/* Right: Direct Inquiry Form (Resend API) */}
+          <div className="lg:col-span-7 rounded-2xl border border-[#FF7138]/30 bg-[#111116] p-6 sm:p-8">
+            <div className="mb-5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#FF7138]">
+                Direct Inquiry
+              </p>
+              <h3 className="mt-1.5 font-display text-2xl font-bold text-[#F4F2EA]">
+                Send a message
+              </h3>
+            </div>
+            <ContactForm />
           </div>
         </div>
       </div>
 
       {resumeOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label="Satyam Mishra Resume Preview"
+          aria-label="Resume PDF Preview"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           onClick={() => setResumeOpen(false)}
         >
           <div
-            className="flex h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--ei-border)] bg-[#0b1220]"
+            className="flex h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#24242B] bg-[#111116]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[var(--ei-border)] px-5 py-3.5">
-              <span className="font-mono text-xs text-[var(--ei-cyan)]">
-                Satyam_Mishra_Resume.pdf
+            <div className="flex items-center justify-between border-b border-[#24242B] px-5 py-3">
+              <span className="font-mono text-xs text-[#F4F2EA]">
+                Satyam Mishra &mdash; Resume (PDF)
               </span>
               <div className="flex items-center gap-2">
                 <a
                   href={personalInfo.resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ei-border)] px-3 py-1.5 font-mono text-xs text-[#f8fafc]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#24242B] px-3 py-1 font-mono text-xs text-[#F4F2EA] hover:border-[#FF7138]"
                 >
                   <ExternalLink size={12} />
-                  New Tab
-                </a>
-                <a
-                  href={personalInfo.resumeUrl}
-                  download="Satyam_Mishra_Resume.pdf"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ei-cyan)] px-3 py-1.5 font-mono text-xs font-semibold text-[#050811]"
-                >
-                  <Download size={12} />
-                  Download
+                  Open Tab
                 </a>
                 <button
                   type="button"
                   onClick={() => setResumeOpen(false)}
                   aria-label="Close resume preview"
-                  className="rounded-lg p-1.5 text-[#94a3b8] hover:text-white cursor-pointer"
+                  className="rounded-lg border border-[#24242B] p-1.5 text-[#A4A4A9] hover:text-[#F4F2EA] cursor-pointer"
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </div>
             </div>
             <iframe
               src={personalInfo.resumeUrl}
               title="Satyam Mishra Resume PDF"
-              className="h-full w-full flex-1 bg-white"
+              className="h-full w-full bg-white"
             />
           </div>
         </div>
@@ -199,4 +214,3 @@ export function ContactSection() {
     </section>
   );
 }
-
