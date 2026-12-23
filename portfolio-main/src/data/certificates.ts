@@ -52,32 +52,4 @@ export const certificates: Certificate[] = [
     category: "Cybersecurity",
     image: "/certificates/cybersecurity.jpeg",
   },
-  {
-    title: "Artificial Intelligence & Machine Learning in Business",
-    issuer: "Alison",
-    date: "2024",
-    category: "AI & Data",
-    image: "/certificates/alison-ai.jpeg",
-  },
-  {
-    title: "ISO/IEC 27001 Information Security Management System",
-    issuer: "Alison",
-    date: "2024",
-    category: "Cybersecurity",
-    image: "/certificates/alison-isms.jpeg",
-  },
-  {
-    title: "SQL (Basic)",
-    issuer: "HackerRank",
-    date: "24 April 2024",
-    category: "Programming",
-    image: "/certificates/hackerrank-sql.jpeg",
-  },
-  {
-    title: "Python (Basic)",
-    issuer: "HackerRank",
-    date: "18 April 2024",
-    category: "Programming",
-    image: "/certificates/hackerrank-python.jpeg",
-  },
 ];
