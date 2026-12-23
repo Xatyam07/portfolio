@@ -1,109 +1,66 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --font-blog-serif: var(--font-lora), Georgia, serif;
 }
 
 :root {
-  --ei-bg-primary: #070b14;
-  --ei-bg-secondary: #111827;
-  --ei-bg-elevated: rgba(17, 24, 39, 0.72);
-  --ei-bg-glass: rgba(15, 23, 42, 0.65);
-  --ei-accent-primary: #00d9ff;
-  --ei-accent-secondary: #8b5cf6;
-  --ei-accent-success: #10b981;
-  --ei-text-primary: #f8fafc;
-  --ei-text-secondary: #94a3b8;
-  --ei-border: rgba(148, 163, 184, 0.14);
-  --ei-border-hover: rgba(0, 217, 255, 0.35);
-  --ei-grid-line: rgba(148, 163, 184, 0.06);
-}
-
-html[data-theme="light"] {
-  --ei-bg-primary: #f8fafc;
-  --ei-bg-secondary: #ffffff;
-  --ei-bg-elevated: rgba(255, 255, 255, 0.88);
-  --ei-bg-glass: rgba(255, 255, 255, 0.78);
-  --ei-accent-primary: #0284c7;
-  --ei-accent-secondary: #7c3aed;
-  --ei-accent-success: #059669;
-  --ei-text-primary: #0f172a;
-  --ei-text-secondary: #475569;
-  --ei-border: rgba(15, 23, 42, 0.12);
-  --ei-border-hover: rgba(2, 132, 199, 0.4);
-  --ei-grid-line: rgba(15, 23, 42, 0.05);
+  --bg: #0a0a0f;
+  --ink: #f5f2ea;
+  --muted: rgba(245, 242, 234, 0.56);
+  --accent: #ff5500;
+  --accent-soft: rgba(255, 85, 0, 0.16);
+  --border: rgba(245, 242, 234, 0.1);
 }
 
 html {
-  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--ink);
   max-width: 100%;
   overflow-x: clip;
 }
 
 body {
-  background-color: var(--ei-bg-primary);
-  color: var(--ei-text-primary);
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
   max-width: 100%;
   overflow-x: clip;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.font-display {
-  font-family: var(--font-display);
+.text-stroke-ink {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(245, 242, 234, 0.42);
 }
 
-/* Technical grid background */
-.bg-tech-grid {
-  background-image:
-    linear-gradient(to right, var(--ei-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ei-grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-/* Refined glassmorphism */
-.ei-glass {
-  background: var(--ei-bg-glass);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--ei-border);
-}
-
-.ei-card {
-  background: var(--ei-bg-elevated);
-  border: 1px solid var(--ei-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-@media (hover: hover) {
-  .ei-card-hover:hover {
-    border-color: var(--ei-border-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 32px -12px rgba(0, 217, 255, 0.16);
+@media (max-width: 640px) {
+  .text-stroke-ink {
+    -webkit-text-stroke: 1px rgba(245, 242, 234, 0.42);
   }
 }
 
-/* Subtle gradient border accent */
-.ei-gradient-border {
-  position: relative;
+/* Marquee */
+@keyframes ref-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
-.ei-gradient-border::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(0, 217, 255, 0.35), rgba(139, 92, 246, 0.25), transparent 70%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+.animate-ref-marquee {
+  display: flex;
+  width: max-content;
+  animation: ref-marquee 32s linear infinite;
+}
+
+.animate-ref-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* Custom scrollbar */
@@ -112,21 +69,21 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--ei-bg-primary);
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.28);
+  background: rgba(245, 242, 234, 0.18);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ei-accent-primary);
+  background: var(--accent);
 }
 
 ::selection {
-  background: rgba(0, 217, 255, 0.25);
-  color: var(--ei-text-primary);
+  background: rgba(255, 85, 0, 0.35);
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

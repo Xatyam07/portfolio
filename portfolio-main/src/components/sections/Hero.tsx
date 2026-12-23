@@ -1,72 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Download, Github, Linkedin, Terminal, CheckCircle2 } from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
 import { personalInfo } from "~/data/personal";
+import { AudioIntroButton } from "~/components/ui/AudioIntroButton";
 
-const ROLES = [
-  "Full Stack Developer",
-  "Backend Engineer",
-  "Android Developer",
-  "AI/ML Developer",
-];
+const BLIND_COUNT = 24;
 
-const EDITOR_TABS = [
-  {
-    id: "config",
-    filename: "engineer.config.ts",
-    lang: "typescript",
-    lines: [
-      { text: 'export const engineer = {', color: "text-cyan-300" },
-      { text: '  name: "Satyam Mishra",', color: "text-slate-200" },
-      { text: '  role: "Full Stack & AI Engineer",', color: "text-slate-200" },
-      { text: '  location: "Kanpur, India",', color: "text-slate-200" },
-      { text: '  coreStack: [', color: "text-violet-300" },
-      { text: '    "Next.js", "React", "TypeScript",', color: "text-emerald-300" },
-      { text: '    "Python", "FastAPI", "PostgreSQL",', color: "text-emerald-300" },
-      { text: '    "Kotlin", "Jetpack Compose", "WebRTC"', color: "text-emerald-300" },
-      { text: '  ],', color: "text-violet-300" },
-      { text: '  dsaSolved: "300+ (LeetCode & GFG)",', color: "text-amber-300" },
-      { text: '  openToOpportunities: true,', color: "text-emerald-400" },
-      { text: '};', color: "text-cyan-300" },
-    ],
-  },
-  {
-    id: "arch",
-    filename: "architecture.json",
-    lang: "json",
-    lines: [
-      { text: '{', color: "text-cyan-300" },
-      { text: '  "productionSystems": {', color: "text-violet-300" },
-      { text: '    "VenueVerse": "Next.js + FastAPI + PostgreSQL",', color: "text-slate-200" },
-      { text: '    "CyberThreatAI": "Python + NLP + OpenCV + FastAPI",', color: "text-slate-200" },
-      { text: '    "GuardianX": "Kotlin + Compose + WebRTC + FastAPI",', color: "text-slate-200" },
-      { text: '    "HomeSphereAI": "Next.js + React + AI Assistant"', color: "text-slate-200" },
-      { text: '  },', color: "text-violet-300" },
-      { text: '  "deployment": ["Vercel", "Render", "Docker", "AWS"],', color: "text-emerald-300" },
-      { text: '  "security": ["VAPT", "OWASP Top 10", "JWT"]', color: "text-amber-300" },
-      { text: '}', color: "text-cyan-300" },
-    ],
-  },
-  {
-    id: "cli",
-    filename: "stack.sh",
-    lang: "bash",
-    lines: [
-      { text: "#!/usr/bin/env bash", color: "text-slate-400" },
-      { text: "$ satyam --status", color: "text-cyan-300" },
-      { text: "-> B.Tech CSE @ PSIT Kanpur (2023-2027)", color: "text-emerald-300" },
-      { text: "-> Full Stack Developer @ VenueVerse", color: "text-slate-200" },
-      { text: "-> Wipro TalentNext Java Full Stack Certified", color: "text-slate-200" },
-      { text: "$ satyam --verify-builds", color: "text-cyan-300" },
-      { text: "[OK] venueverse.sbs       200 OK", color: "text-emerald-400" },
-      { text: "[OK] cyberthreatai.me     200 OK", color: "text-emerald-400" },
-      { text: "[OK] guardiany.vercel.app 200 OK", color: "text-emerald-400" },
-      { text: "[OK] homesphereai         200 OK", color: "text-emerald-400" },
-    ],
-  },
+const PILLARS = [
+  { num: "#01", label: "Full-Stack Web", chapter: "Full-Stack" },
+  { num: "#02", label: "Real-Time Systems", chapter: "Real-Time" },
+  { num: "#03", label: "AI & Security", chapter: "AI Platforms" },
+  { num: "#04", label: "Android & Cloud", chapter: "Android & Cloud" },
 ];
 
 interface HeroProps {
@@ -74,31 +20,33 @@ interface HeroProps {
 }
 
 export function Hero({ profileImage = "/profile/image2.jpeg" }: HeroProps) {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [activeTab, setActiveTab] = useState(0);
-  const [visibleLines, setVisibleLines] = useState(12);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [scrollProg, setScrollProg] = useState(0);
+  const [mouseX, setMouseX] = useState<number | null>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % ROLES.length);
-    }, 2600);
-    return () => clearInterval(timer);
+    const onScroll = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const maxScroll = el.offsetHeight - window.innerHeight;
+      if (maxScroll <= 0) {
+        setScrollProg(0);
+        return;
+      }
+      const p = Math.min(1, Math.max(0, -rect.top / maxScroll));
+      setScrollProg(p);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const total = EDITOR_TABS[activeTab].lines.length;
-    if (visibleLines >= total) return;
-    const interval = setInterval(() => {
-      setVisibleLines((prev) => {
-        if (prev >= total) {
-          clearInterval(interval);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 55);
-    return () => clearInterval(interval);
-  }, [activeTab, visibleLines]);
+  // Scroll 0..0.45 opens the blinds; 0.45..1 cycles chapters
+  const blindsOpen = Math.min(1, scrollProg / 0.42);
+  const coverOpacity = Math.max(0, 1 - scrollProg / 0.25);
+  const revealOpacity = Math.min(1, Math.max(0, (scrollProg - 0.18) / 0.25));
+  const activeChapter = Math.min(3, Math.floor(Math.max(0, scrollProg - 0.3) / 0.18));
 
   const githubUrl =
     personalInfo.socials.find((s) => s.platform === "GitHub")?.url ??
@@ -107,231 +55,226 @@ export function Hero({ profileImage = "/profile/image2.jpeg" }: HeroProps) {
     personalInfo.socials.find((s) => s.platform === "LinkedIn")?.url ??
     "https://www.linkedin.com/in/satyam-mishra-786by4/";
 
-  const currentTab = EDITOR_TABS[activeTab];
-
   return (
     <section
-      id="hero"
-      className="relative min-h-[92vh] flex items-center pt-28 pb-16 px-4 md:px-6 overflow-hidden"
+      id="cover"
+      ref={sectionRef}
+      onMouseMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        setMouseX((e.clientX - rect.left) / rect.width);
+      }}
+      onMouseLeave={() => setMouseX(null)}
+      className="relative h-[220vh] md:h-[320vh] bg-[#0a0a0f]"
     >
-      {/* Abstract animated technical network SVG backdrop */}
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
-        aria-hidden="true"
-        viewBox="0 0 1200 700"
-        fill="none"
-      >
-        <defs>
-          <linearGradient id="net-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#00D9FF" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.2" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M80 140 L340 220 L620 110 L920 240 L1120 120"
-          stroke="url(#net-grad)"
-          strokeWidth="1"
-          strokeDasharray="6 6"
-        />
-        <path
-          d="M120 520 L420 410 L760 540 L1080 390"
-          stroke="url(#net-grad)"
-          strokeWidth="1"
-          strokeDasharray="6 6"
-        />
-        <path
-          d="M340 220 L420 410 M620 110 L760 540 M920 240 L1080 390"
-          stroke="url(#net-grad)"
-          strokeWidth="0.75"
-          strokeOpacity="0.5"
-        />
-        {[
-          [340, 220],
-          [620, 110],
-          [920, 240],
-          [420, 410],
-          [760, 540],
-          [1080, 390],
-        ].map(([cx, cy], i) => (
-          <circle
-            key={i}
-            cx={cx}
-            cy={cy}
-            r="4"
-            fill="#00D9FF"
-            fillOpacity="0.65"
+      <div className="sticky top-0 h-screen w-full overflow-hidden">
+        {/* Background Portrait with cinematic studio lighting */}
+        <div className="absolute inset-0">
+          <Image
+            src={profileImage}
+            alt="Satyam Mishra portrait"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center brightness-90 contrast-110 transition-transform duration-700"
+            style={{
+              transform: `scale(${1.04 - blindsOpen * 0.04})`,
+            }}
           />
-        ))}
-      </svg>
+          {/* Deep studio gradient & warm rim glow */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 65% 58%, rgba(255,85,0,0.28), transparent 45%), linear-gradient(90deg, rgba(10,10,15,0.92) 0%, rgba(10,10,15,0.45) 50%, rgba(10,10,15,0.88) 100%), linear-gradient(180deg, rgba(10,10,15,0.55) 0%, transparent 35%, rgba(10,10,15,0.9) 100%)",
+            }}
+          />
+        </div>
 
-      {/* Ambient radial glow */}
-      <div
-        className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-[#00D9FF]/10 blur-[120px]"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-[#8B5CF6]/10 blur-[120px]"
-        aria-hidden="true"
-      />
+        {/* Interactive Venetian Window Blinds */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 flex"
+        >
+          {Array.from({ length: BLIND_COUNT }).map((_, i) => {
+            const slatCenter = (i + 0.5) / BLIND_COUNT;
+            const cursorDist =
+              mouseX !== null ? Math.abs(mouseX - slatCenter) : 1;
+            const cursorPeek =
+              mouseX !== null ? Math.max(0, 1 - cursorDist * 4.5) * 0.72 : 0;
+            const openAmount = Math.min(1, blindsOpen + cursorPeek);
+            const scaleX = Math.max(0.02, 1 - openAmount * 0.98);
 
-      <div className="relative z-10 mx-auto max-w-6xl w-full grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
-        {/* Left Column */}
-        <div className="lg:col-span-7 min-w-0 space-y-6">
-          {/* Availability + Profile frame */}
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="relative h-14 w-14 overflow-hidden rounded-2xl border border-[var(--ei-accent-primary)]/40 bg-[var(--ei-bg-secondary)] shadow-[0_0_24px_rgba(0,217,255,0.18)]">
-              <Image
-                src={profileImage}
-                alt="Satyam Mishra"
-                fill
-                sizes="56px"
-                priority
-                className="object-cover"
+            return (
+              <div
+                key={i}
+                className="h-full flex-1 border-r border-white/[0.04] bg-[#0a0a0f]/95 origin-left transition-transform duration-150 ease-out"
+                style={{
+                  transform: `scaleX(${scaleX})`,
+                  opacity: openAmount > 0.96 ? 0 : 1,
+                }}
               />
+            );
+          })}
+        </div>
+
+        {/* Ambient orange glow behind closed blinds */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[24%] top-[54%] z-10 h-56 w-56 -translate-y-1/2 rounded-full bg-[#ff5500]/35 blur-[80px] transition-opacity duration-500"
+          style={{ opacity: coverOpacity }}
+        />
+
+        {/* Layer 1: Initial Cover Typography (fades out as you scroll) */}
+        <div
+          className="relative z-20 flex h-full flex-col justify-between px-6 pt-24 pb-6 md:px-16"
+          style={{
+            opacity: coverOpacity,
+            pointerEvents: coverOpacity > 0.1 ? "auto" : "none",
+          }}
+        >
+          <div className="my-auto max-w-5xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#f5f2ea]/15 bg-[#0a0a0f]/70 px-3.5 py-1.5 backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-[#ff5500]" />
+              <span className="font-mono text-[11px] text-[#f5f2ea]/85">
+                Available for work &middot; 2027 grad
+              </span>
             </div>
 
-            <div className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] sm:text-xs font-mono text-emerald-400">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-              </span>
-              <span className="leading-snug">
-                Open to Software Engineering &amp; Full Stack Roles
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--ei-accent-primary)]">
-              Satyam Mishra
-            </p>
-            <h1 className="mt-2 font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[var(--ei-text-primary)] leading-[1.1]">
-              I engineer{" "}
-              <span className="bg-gradient-to-r from-[#00D9FF] via-[#38BDF8] to-[#8B5CF6] bg-clip-text text-transparent">
-                digital solutions.
-              </span>
+            <h1 className="mt-5 font-sans text-[clamp(3.3rem,11.5vw,9.9rem)] font-bold uppercase leading-[0.88] tracking-[-0.04em]">
+              <span className="block text-[#f5f2ea]">SATYAM</span>
+              <span className="block text-stroke-ink">MISHRA</span>
             </h1>
+
+            <p className="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-[#f5f2ea]/75">
+              Full Stack Developer who ships real-time platforms and AI
+              products. Move your cursor to peek through the blinds &mdash;
+              scroll to open them.
+            </p>
           </div>
 
-          {/* Animated Role Indicator */}
-          <div className="flex items-center gap-3 h-9">
-            <span className="font-mono text-xs text-[var(--ei-text-secondary)]">
-              role://
-            </span>
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={ROLES[roleIndex]}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--ei-accent-secondary)]/35 bg-[var(--ei-accent-secondary)]/12 px-3 py-1 font-mono text-sm font-medium text-[#A78BFA]"
-              >
-                <CheckCircle2 size={14} className="text-[var(--ei-accent-primary)]" />
-                {ROLES[roleIndex]}
-              </motion.span>
-            </AnimatePresence>
-          </div>
-
-          <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--ei-text-secondary)]">
-            Computer Science undergraduate building scalable full-stack
-            applications, intelligent AI-powered platforms, and real-time
-            Android solutions using modern software engineering and cloud
-            technologies.
-          </p>
-
-          {/* Primary Actions */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex items-center justify-between border-t border-[#f5f2ea]/10 pt-4 font-mono text-[11px] text-[#f5f2ea]/55">
+            <span>Portfolio, 2026</span>
+            <span>{personalInfo.location}</span>
             <a
-              href="#projects"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--ei-accent-primary)] px-5 py-3 text-sm font-semibold text-[#070B14] shadow-[0_0_24px_rgba(0,217,255,0.28)] transition-all hover:opacity-90"
+              href="#journey"
+              className="hover:text-[#ff5500] transition-colors"
             >
-              Explore My Work
-              <ArrowRight size={16} />
-            </a>
-
-            <a
-              href={personalInfo.resumeUrl}
-              download="Satyam_Mishra_Resume.pdf"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--ei-border)] bg-[var(--ei-bg-elevated)] px-5 py-3 text-sm font-medium text-[var(--ei-text-primary)] transition-colors hover:border-[var(--ei-border-hover)]"
-            >
-              <Download size={16} className="text-[var(--ei-accent-primary)]" />
-              Download Resume
-            </a>
-
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub Profile"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--ei-border)] bg-[var(--ei-bg-elevated)] px-4 py-3 text-sm font-medium text-[var(--ei-text-secondary)] transition-colors hover:border-[var(--ei-border-hover)] hover:text-[var(--ei-text-primary)]"
-            >
-              <Github size={16} />
-              GitHub
-            </a>
-
-            <a
-              href={linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn Profile"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--ei-border)] bg-[var(--ei-bg-elevated)] px-4 py-3 text-sm font-medium text-[var(--ei-text-secondary)] transition-colors hover:border-[var(--ei-border-hover)] hover:text-[var(--ei-text-primary)]"
-            >
-              <Linkedin size={16} />
-              LinkedIn
+              Scroll &darr;
             </a>
           </div>
         </div>
 
-        {/* Right Column: Interactive Code Editor */}
-        <div className="lg:col-span-5 min-w-0">
-          <div className="ei-card ei-gradient-border rounded-2xl overflow-hidden shadow-2xl">
-            {/* Window Header & Tabs */}
-            <div className="flex items-center justify-between border-b border-[var(--ei-border)] bg-[#0B1120] px-4 py-2.5">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-              </div>
-              <div className="flex items-center gap-1 overflow-x-auto">
-                {EDITOR_TABS.map((tab, idx) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(idx);
-                      setVisibleLines(1);
-                    }}
-                    className={`rounded-lg px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
-                      activeTab === idx
-                        ? "bg-[var(--ei-accent-primary)]/15 text-[var(--ei-accent-primary)] border border-[var(--ei-accent-primary)]/30"
-                        : "text-slate-400 hover:text-slate-200"
+        {/* Layer 2: Revealed Showcase Overlay (fades in as blinds open) */}
+        <div
+          className="absolute inset-0 z-20 flex flex-col justify-between px-6 pt-24 pb-8 md:px-16"
+          style={{
+            opacity: revealOpacity,
+            pointerEvents: revealOpacity > 0.2 ? "auto" : "none",
+          }}
+        >
+          {/* Left: Satyam Builds + 4 Pillars */}
+          <div className="my-auto grid gap-8 md:grid-cols-12 items-end">
+            <div className="md:col-span-7">
+              <p className="font-mono text-xs text-[#ff5500]">
+                Hey, welcome to
+              </p>
+              <h2 className="mt-1 font-sans text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[0.95]">
+                <span className="block text-[#f5f2ea]">Satyam</span>
+                <span className="block text-[#f5f2ea]/55">Builds.</span>
+              </h2>
+
+              <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-xl">
+                {PILLARS.map((p, idx) => (
+                  <div
+                    key={p.num}
+                    className={`border-t pt-2.5 transition-colors ${
+                      activeChapter === idx
+                        ? "border-[#ff5500]"
+                        : "border-[#f5f2ea]/20"
                     }`}
                   >
-                    {tab.filename}
-                  </button>
+                    <p className="font-mono text-[11px] text-[#ff5500]">
+                      {p.num}
+                    </p>
+                    <p className="mt-1 text-xs font-medium text-[#f5f2ea]/90">
+                      {p.label}
+                    </p>
+                  </div>
                 ))}
               </div>
             </div>
 
-            {/* Code Content */}
-            <div className="bg-[#080D1A] p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-6 min-h-[290px] overflow-x-auto">
-              {currentTab.lines.slice(0, visibleLines).map((line, i) => (
-                <div key={i} className="flex gap-4">
-                  <span className="w-5 shrink-0 select-none text-right text-slate-600">
-                    {i + 1}
-                  </span>
-                  <span className={`${line.color} whitespace-pre`}>
-                    {line.text}
+            {/* Bottom-right statement */}
+            <div className="md:col-span-5 md:text-right">
+              <p className="font-sans text-xl sm:text-2xl font-bold text-[#f5f2ea]">
+                Production apps, shipped end to end.
+              </p>
+              <p className="mt-2 ml-auto max-w-sm text-xs sm:text-sm leading-relaxed text-[#f5f2ea]/70">
+                From PostgreSQL schemas and FastAPI backends to Kotlin Android
+                apps and Next.js interfaces &mdash; I design, build, test, and
+                deploy for real users.
+              </p>
+            </div>
+          </div>
+
+          {/* Right Vertical Chapter Indicator */}
+          <nav
+            aria-label="Engineering pillars"
+            className="hidden md:flex absolute right-10 top-1/2 -translate-y-1/2 flex-col items-end gap-3"
+          >
+            {PILLARS.map((p, idx) => {
+              const active = activeChapter === idx;
+              return (
+                <div key={p.num} className="flex items-center gap-2">
+                  {active && (
+                    <span className="font-mono text-[11px] text-[#f5f2ea]/80">
+                      {p.chapter}
+                    </span>
+                  )}
+                  <span
+                    className={`font-mono font-bold transition-all ${
+                      active
+                        ? "text-xl text-[#ff5500]"
+                        : "text-xs text-[#f5f2ea]/30"
+                    }`}
+                  >
+                    0{idx + 1}
                   </span>
                 </div>
-              ))}
-              <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-500">
-                <Terminal size={12} className="text-[var(--ei-accent-primary)]" />
-                <span>
-                  {currentTab.lang} &middot; UTF-8 &middot; Press Ctrl+K for command palette
-                </span>
-              </div>
+              );
+            })}
+          </nav>
+
+          {/* Bottom Bar: Listen Intro + Social Icons */}
+          <div className="flex items-center justify-between gap-4">
+            <AudioIntroButton />
+
+            <div className="flex items-center gap-5 text-[#f5f2ea]/65">
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="hover:text-[#ff5500] transition-colors"
+              >
+                <Github size={17} />
+              </a>
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="hover:text-[#ff5500] transition-colors"
+              >
+                <Linkedin size={17} />
+              </a>
+              <a
+                href={`mailto:${personalInfo.email}`}
+                aria-label="Email"
+                className="hover:text-[#ff5500] transition-colors"
+              >
+                <Mail size={17} />
+              </a>
             </div>
           </div>
         </div>
