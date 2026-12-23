@@ -1,33 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Lora, Playfair_Display, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono, Lora } from "next/font/google";
 import { siteConfig } from "~/data/site-config";
 import { personalInfo } from "~/data/personal";
 import { projects } from "~/data/projects";
-import { ThemeProvider } from "~/components/providers/ThemeProvider";
+import { SmoothScroll } from "~/components/providers/SmoothScroll";
+import { ScrollProgress } from "~/components/ui/ScrollProgress";
 import { Navbar } from "~/components/ui/Navbar";
-import { Footer } from "~/components/ui/Footer";
-import { CommandPalette } from "~/components/ui/CommandPalette";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
 });
 
 const lora = Lora({
@@ -91,7 +79,7 @@ export default function RootLayout({
           },
         ],
       },
-      ...projects.slice(0, 4).map((p) => ({
+      ...projects.slice(0, 5).map((p) => ({
         "@type": "SoftwareApplication",
         name: p.title,
         description: p.description,
@@ -106,20 +94,19 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" data-theme="dark" className="scroll-smooth">
+    <html lang="en">
       <body
-        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${lora.variable} font-sans antialiased bg-tech-grid min-h-screen`}
+        className={`${geistSans.variable} ${geistMono.variable} ${lora.variable} antialiased bg-[#0a0a0f] text-[#f5f2ea]`}
       >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        <ThemeProvider>
+        <SmoothScroll>
+          <ScrollProgress />
           <Navbar />
-          <CommandPalette />
-          <main className="relative z-10">{children}</main>
-          <Footer />
-        </ThemeProvider>
+          <main>{children}</main>
+        </SmoothScroll>
       </body>
     </html>
   );

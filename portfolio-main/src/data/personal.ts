@@ -2,12 +2,12 @@ import { PersonalInfo } from "~/types/data";
 
 export const personalInfo: PersonalInfo = {
   name: "Satyam Mishra",
-  title: "Full Stack Developer | AI Engineer",
-  tagline: "Building exceptional digital experiences with modern web technologies",
-  bio: "Computer Science undergraduate specializing in Full-Stack and Backend Development with hands-on experience building production-ready web and AI-powered applications. Proficient in Python, Java, SQL, React, Next.js, FastAPI, Node.js, PostgreSQL, and cloud deployment. Passionate about solving real-world problems through software engineering, cloud technologies, and Generative AI.",
+  title: "Full Stack Developer",
+  tagline: "Engineered for the real world. Built with industry-focused practices.",
+  bio: "Product-focused Software Engineer and Founder & Lead Developer of VenueVerse (200+ registered platform users). I build, deploy, and maintain functional full-stack, AI-powered, and real-time Android products serving real users in production.",
   email: "xatyammishra07@gmail.com",
   location: "Kanpur, India",
-  profileImage: "/profile.jpg",
+  profileImage: "/profile/recruiter-formal.webp",
   resumeUrl: "/Satyam_Mishra_Resume.pdf",
   socials: [
     {
