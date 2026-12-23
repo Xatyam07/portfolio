@@ -269,9 +269,17 @@ export function RecruiterModeView() {
           </div>
         </div>
 
-        {/* Direct Recruiter Inquiry Form */}
-        <div id="recruiter-contact">
-          <ContactForm defaultCategory="Recruiter inquiry" />
+        {/* Contact Form */}
+        <div id="recruiter-contact" className="ei-panel rounded-2xl p-5 sm:p-8 space-y-5">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F47736]">
+              Get in Touch
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[#F4F2EA]">
+              Send a message
+            </h2>
+          </div>
+          <ContactForm defaultCategory="Business Inquiry" />
         </div>
       </div>
     </div>
