@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import { Github, Linkedin, Mail, Volume2, Pause, Square, ArrowDown } from "lucide-react";
 import { personalInfo } from "~/data/personal";
@@ -13,10 +13,9 @@ const CHAPTERS = [
     headline: "From architecture to production.",
     description:
       "I build complete applications, connecting thoughtful interfaces with reliable APIs, databases and deployment workflows.",
-    copperGlow: "rgba(244, 119, 54, 0.22)",
-    blueGlow: "rgba(18, 59, 80, 0.34)",
-    shiftX: 0,
-    scale: 1,
+    videoTime: 0.5,
+    copperGlow: "rgba(244, 119, 54, 0.2)",
+    blueGlow: "rgba(18, 59, 80, 0.32)",
   },
   {
     id: "02",
@@ -25,10 +24,9 @@ const CHAPTERS = [
     headline: "Intelligence with purpose.",
     description:
       "I develop AI-powered applications that turn complex information into practical, meaningful experiences.",
-    copperGlow: "rgba(244, 119, 54, 0.16)",
-    blueGlow: "rgba(18, 59, 80, 0.44)",
-    shiftX: -8,
-    scale: 1.02,
+    videoTime: 2.8,
+    copperGlow: "rgba(244, 119, 54, 0.15)",
+    blueGlow: "rgba(18, 59, 80, 0.42)",
   },
   {
     id: "03",
@@ -37,10 +35,9 @@ const CHAPTERS = [
     headline: "Security built into the system.",
     description:
       "I approach software with security in mind, focusing on authentication, authorization, secure architecture and responsible data handling.",
-    copperGlow: "rgba(244, 119, 54, 0.26)",
-    blueGlow: "rgba(18, 59, 80, 0.3)",
-    shiftX: 6,
-    scale: 1.01,
+    videoTime: 5.0,
+    copperGlow: "rgba(244, 119, 54, 0.25)",
+    blueGlow: "rgba(18, 59, 80, 0.28)",
   },
   {
     id: "04",
@@ -49,10 +46,9 @@ const CHAPTERS = [
     headline: "Connected. Responsive. Reliable.",
     description:
       "I build cloud-deployed applications and real-time experiences using modern infrastructure, APIs and event-driven communication.",
-    copperGlow: "rgba(244, 119, 54, 0.2)",
-    blueGlow: "rgba(18, 59, 80, 0.4)",
-    shiftX: -4,
-    scale: 1.025,
+    videoTime: 7.2,
+    copperGlow: "rgba(244, 119, 54, 0.18)",
+    blueGlow: "rgba(18, 59, 80, 0.38)",
   },
 ] as const;
 
@@ -61,8 +57,15 @@ const INTRO_SPEECH =
 
 export function Hero() {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [speechState, setSpeechState] = useState<"idle" | "playing" | "paused">("idle");
+
+  const heroRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const targetTimeRef = useRef<number>(CHAPTERS[0].videoTime);
+  const scrollOffsetRef = useRef<number>(0);
 
   const chapter = CHAPTERS[activeIdx];
 
@@ -74,6 +77,17 @@ export function Hero() {
     "https://www.linkedin.com/in/satyam-mishra-786by4/";
 
   useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(mq.matches);
+    const t = setTimeout(update, 0);
+    mq.addEventListener("change", update);
+    return () => {
+      clearTimeout(t);
+      mq.removeEventListener("change", update);
+    };
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -81,13 +95,61 @@ export function Hero() {
     };
   }, []);
 
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setParallax({ x: nx * 14, y: ny * 10 });
-  }, []);
+  // Update target timestamp when chapter changes
+  useEffect(() => {
+    targetTimeRef.current = CHAPTERS[activeIdx].videoTime;
+  }, [activeIdx]);
+
+  // Smooth rAF-driven video seeking synced to chapter & scroll progress
+  useEffect(() => {
+    if (reducedMotion || videoError) return;
+    let raf = 0;
+
+    const onScroll = () => {
+      const el = heroRef.current;
+      if (!el) return;
+      const h = el.offsetHeight || window.innerHeight;
+      const progress = Math.min(1, Math.max(0, window.scrollY / h));
+      scrollOffsetRef.current = progress * 3.5;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const tick = () => {
+      const v = videoRef.current;
+      const el = heroRef.current;
+      if (v && el && v.readyState >= 2) {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom > 0) {
+          const duration = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 8;
+          const desired = Math.min(
+            duration - 0.1,
+            Math.max(0, targetTimeRef.current + scrollOffsetRef.current)
+          );
+          const diff = desired - v.currentTime;
+          if (Math.abs(diff) > 0.04 && !v.seeking) {
+            v.currentTime = v.currentTime + diff * 0.18;
+          }
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [reducedMotion, videoError]);
+
+  const handleVideoReady = useCallback(() => {
+    setVideoReady(true);
+    const v = videoRef.current;
+    if (v && !v.seeking) {
+      try {
+        v.currentTime = CHAPTERS[activeIdx].videoTime;
+      } catch {}
+    }
+  }, [activeIdx]);
 
   const toggleAudio = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -123,70 +185,78 @@ export function Hero() {
 
   return (
     <section
+      ref={heroRef}
       id="hero"
-      onMouseMove={handleMouseMove}
       className="relative w-full min-h-[100svh] bg-[#0D0D10] overflow-hidden flex flex-col justify-between"
     >
-      {/* LAYER 1: Full-Screen Atmospheric Background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-all duration-700"
-        style={{
-          background: `radial-gradient(62% 72% at 68% 45%, ${chapter.copperGlow}, transparent 68%), radial-gradient(58% 68% at 24% 48%, ${chapter.blueGlow}, transparent 70%), #0D0D10`,
-        }}
-      />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 film-grain opacity-50" />
+      {/* LAYER 1: Full-Viewport Cinematic Video & Immediate Poster Fallback */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Immediate static poster fallback (always visible until video is ready, or under reduced-motion) */}
+        <Image
+          src="/profile/hero-cinematic-v5.webp"
+          alt="Satyam Mishra"
+          fill
+          priority
+          sizes="100vw"
+          className={`object-cover object-[58%_18%] transition-opacity duration-700 select-none ${
+            videoReady && !reducedMotion && !videoError ? "opacity-0" : "opacity-100"
+          }`}
+        />
 
-      {/* LAYER 2 (Desktop & Tablet): Dominant Full-Height Integrated Cinematic Portrait Stage */}
-      <div
-        aria-hidden="false"
-        className="hidden md:flex pointer-events-none absolute inset-0 items-end justify-center overflow-hidden"
-      >
-        <div
-          className="relative h-[94svh] aspect-[3/4] transition-transform duration-700 ease-out"
-          style={{
-            transform: `translate3d(${10 + chapter.shiftX + parallax.x}%, ${parallax.y}px, 0) scale(${chapter.scale})`,
-            WebkitMaskImage:
-              "radial-gradient(ellipse 76% 86% at 50% 46%, #000 54%, rgba(0,0,0,0.8) 72%, transparent 98%)",
-            maskImage:
-              "radial-gradient(ellipse 76% 86% at 50% 46%, #000 54%, rgba(0,0,0,0.8) 72%, transparent 98%)",
-          }}
-        >
-          <Image
-            src="/profile/hero-cinematic-v5.webp"
-            alt="Satyam Mishra"
-            fill
-            priority
-            sizes="(max-width: 1280px) 72vh, 80vh"
-            className="object-contain object-bottom select-none"
+        {/* Muted, inline, scroll/chapter-controlled 16:9 studio video */}
+        {!reducedMotion && !videoError && (
+          <video
+            ref={videoRef}
+            src="/videos/hero-cinematic-v6.mp4"
+            poster="/profile/hero-cinematic-v5.webp"
+            muted
+            playsInline
+            preload="auto"
+            onCanPlay={handleVideoReady}
+            onLoadedData={handleVideoReady}
+            onError={() => setVideoError(true)}
+            aria-label="Cinematic portrait of Satyam Mishra"
+            className={`h-full w-full object-cover object-[56%_18%] md:object-[60%_16%] transition-opacity duration-700 select-none ${
+              videoReady ? "opacity-100" : "opacity-0"
+            }`}
           />
-          {/* Seamless 4-edge feathering to eliminate any vertical/horizontal boundary */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#0D0D10] via-[#0D0D10]/70 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-[#0D0D10] via-[#0D0D10]/70 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0D0D10] via-[#0D0D10]/60 to-transparent"
-          />
-        </div>
-        {/* Seamless bottom fade into next section */}
+        )}
+
+        {/* Left negative-space dark gradient for crisp typography readability */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/70 to-transparent"
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, #0D0D10 0%, rgba(13,13,16,0.86) 28%, rgba(13,13,16,0.32) 55%, rgba(13,13,16,0.45) 100%)",
+          }}
+        />
+
+        {/* Chapter-responsive atmospheric lighting */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 transition-all duration-700"
+          style={{
+            background: `radial-gradient(55% 65% at 65% 45%, ${chapter.copperGlow}, transparent 68%), radial-gradient(55% 65% at 25% 50%, ${chapter.blueGlow}, transparent 72%)`,
+          }}
+        />
+
+        {/* Seamless top & bottom edge feathering into #0D0D10 */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0D0D10]/85 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/80 to-transparent"
         />
       </div>
 
-      {/* LAYER 3: Foreground Editorial Composition */}
+      {/* LAYER 2: Foreground Editorial Typography & Chapter Controls */}
       <div className="relative z-10 w-full flex-1 flex flex-col justify-between pt-24 pb-6 px-6 md:px-12">
-        {/* Upper & Middle Stage */}
         <div className="w-full flex-1 flex flex-col justify-between md:grid md:grid-cols-12 md:items-start gap-6">
-          {/* Upper-Left: Editorial Typography & Four Compact Horizontal Capability Selectors */}
-          <div className="md:col-span-6 lg:col-span-5 space-y-5 pt-2 md:pt-4">
+          {/* Left: Primary Editorial Identity & 4 Horizontal Chapter Selectors */}
+          <div className="md:col-span-6 lg:col-span-5 space-y-5 pt-2 md:pt-6">
             <div className="space-y-1.5">
               <p className="font-mono text-xs tracking-[0.22em] uppercase text-[#F47736]">
                 Hey, I&apos;m
@@ -200,49 +270,10 @@ export function Hero() {
               </p>
             </div>
 
-            {/* Mobile Art-Directed Full-Width Integrated Portrait */}
-            <div className="md:hidden relative w-full max-w-[390px] mx-auto -my-2">
-              <div
-                className="relative w-full aspect-[3/4]"
-                style={{
-                  WebkitMaskImage:
-                    "radial-gradient(ellipse 80% 84% at 50% 45%, #000 58%, transparent 98%)",
-                  maskImage:
-                    "radial-gradient(ellipse 80% 84% at 50% 45%, #000 58%, transparent 98%)",
-                }}
-              >
-                <Image
-                  src="/profile/hero-cinematic-v5.webp"
-                  alt="Satyam Mishra"
-                  fill
-                  priority
-                  sizes="92vw"
-                  className="object-contain object-top select-none"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#0D0D10] to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0D0D10] to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#0D0D10] to-transparent"
-                />
-              </div>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0D0D10] to-transparent"
-              />
-            </div>
-
-            {/* Four Compact Horizontal Capability Selectors (No rectangular dashboard cards) */}
             <div
               role="tablist"
               aria-label="Engineering chapters"
-              className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3 pt-2 max-w-xl"
+              className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3 pt-4 max-w-xl"
             >
               {CHAPTERS.map((ch, idx) => {
                 const active = idx === activeIdx;
@@ -262,7 +293,7 @@ export function Hero() {
                     />
                     <span
                       className={`block font-mono text-[10px] tracking-[0.14em] transition-colors ${
-                        active ? "text-[#F47736]" : "text-[#A4A3A8]/65"
+                        active ? "text-[#F47736]" : "text-[#A4A3A8]/75"
                       }`}
                     >
                       {ch.id}
@@ -280,9 +311,8 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right Side: Vertical Chapter Indicator + Lower-Right Active Chapter Description */}
+          {/* Right: Vertical Chapter Indicator + Lower-Right Active Chapter Description */}
           <div className="md:col-span-6 lg:col-span-7 flex flex-col justify-between items-start md:items-end md:h-full md:min-h-[66svh] gap-6">
-            {/* Right-edge Vertical Chapter Indicator (Desktop) */}
             <div className="hidden md:flex flex-col items-end gap-3 pt-8">
               {CHAPTERS.map((ch, idx) => {
                 const active = idx === activeIdx;
@@ -293,7 +323,7 @@ export function Hero() {
                     onClick={() => setActiveIdx(idx)}
                     aria-label={`Select chapter ${ch.id}: ${ch.label}`}
                     className={`group flex items-center gap-2.5 font-mono text-xs transition-all cursor-pointer ${
-                      active ? "text-[#F47736] font-bold" : "text-[#A4A3A8]/55 hover:text-[#F4F2EA]"
+                      active ? "text-[#F47736] font-bold" : "text-[#A4A3A8]/65 hover:text-[#F4F2EA]"
                     }`}
                   >
                     <span
@@ -314,7 +344,6 @@ export function Hero() {
               })}
             </div>
 
-            {/* Lower-Right Active Chapter Headline & Description */}
             <div
               key={chapter.id}
               className="w-full md:max-w-sm md:text-right space-y-2 pb-2 md:pb-6 transition-all duration-500"
@@ -325,7 +354,7 @@ export function Hero() {
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#F4F2EA]">
                 {chapter.headline}
               </h2>
-              <p className="text-xs sm:text-sm leading-relaxed text-[#F4F2EA]/80">
+              <p className="text-xs sm:text-sm leading-relaxed text-[#F4F2EA]/85">
                 {chapter.description}
               </p>
             </div>
@@ -334,13 +363,12 @@ export function Hero() {
 
         {/* Bottom Hero Controls */}
         <div className="w-full border-t border-[#24242B]/80 pt-4 flex flex-wrap items-center justify-between gap-4">
-          {/* Bottom-left: Listen to my introduction */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={toggleAudio}
               data-cursor="LISTEN"
-              className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-[#F4F2EA]/85 hover:text-[#F47736] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-[#F4F2EA]/90 hover:text-[#F47736] transition-colors cursor-pointer"
             >
               {speechState === "playing" ? (
                 <Pause size={13} className="text-[#F47736]" />
@@ -367,7 +395,6 @@ export function Hero() {
             )}
           </div>
 
-          {/* Bottom-center: GitHub · LinkedIn · Email */}
           <div className="flex items-center gap-4 font-mono text-[11px] tracking-[0.14em] uppercase text-[#A4A3A8]">
             <a
               href={githubUrl}
@@ -401,7 +428,6 @@ export function Hero() {
             </a>
           </div>
 
-          {/* Bottom-right: Scroll to explore ↓ */}
           <a
             href="#journey"
             className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.14em] uppercase text-[#A4A3A8] hover:text-[#F47736] transition-colors"
