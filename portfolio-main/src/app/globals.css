@@ -8,33 +8,33 @@
 }
 
 :root {
-  --bg: #0B0B0F;
-  --bg-secondary: #111116;
+  --bg: #0D0D10;
+  --bg-secondary: #111217;
   --ink: #F4F2EA;
-  --ink-muted: #A4A4A9;
-  --accent: #FF7138;
-  --accent-blue: #245C78;
+  --ink-muted: #A4A3A8;
+  --accent: #F47736;
+  --accent-blue: #123B50;
   --border: #24242B;
-  --border-hover: rgba(255, 113, 56, 0.5);
+  --border-hover: rgba(244, 119, 54, 0.5);
 
   /* Variable aliases for shared UI components */
-  --ei-bg: #0B0B0F;
-  --ei-bg-primary: #0B0B0F;
-  --ei-bg-secondary: #111116;
-  --ei-bg-elevated: #111116;
-  --ei-surface: #111116;
-  --ei-surface-glass: rgba(17, 17, 22, 0.85);
-  --ei-cyan: #FF7138;
-  --ei-accent-primary: #FF7138;
-  --ei-indigo: #245C78;
-  --ei-amber: #FF7138;
+  --ei-bg: #0D0D10;
+  --ei-bg-primary: #0D0D10;
+  --ei-bg-secondary: #111217;
+  --ei-bg-elevated: #111217;
+  --ei-surface: #111217;
+  --ei-surface-glass: rgba(17, 18, 23, 0.85);
+  --ei-cyan: #F47736;
+  --ei-accent-primary: #F47736;
+  --ei-indigo: #123B50;
+  --ei-amber: #F47736;
   --ei-emerald: #10b981;
   --ei-text: #F4F2EA;
   --ei-text-primary: #F4F2EA;
-  --ei-muted: #A4A4A9;
-  --ei-text-secondary: #A4A4A9;
+  --ei-muted: #A4A3A8;
+  --ei-text-secondary: #A4A3A8;
   --ei-border: #24242B;
-  --ei-border-hover: rgba(255, 113, 56, 0.5);
+  --ei-border-hover: rgba(244, 119, 54, 0.5);
 }
 
 html {
@@ -58,11 +58,6 @@ body {
   font-family: var(--font-display);
 }
 
-.editorial-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(244, 242, 234, 0.38);
-}
-
 .ei-panel,
 .ei-card {
   background: var(--bg-secondary);
@@ -74,13 +69,12 @@ body {
   .ei-panel-hover:hover,
   .ei-card-hover:hover {
     border-color: var(--border-hover);
-    box-shadow: 0 18px 40px -20px rgba(255, 113, 56, 0.2);
+    box-shadow: 0 18px 40px -20px rgba(244, 119, 54, 0.2);
   }
 }
 
-/* Subtle film grain overlay */
 .film-grain {
-  background-image: radial-gradient(rgba(244, 242, 234, 0.04) 1px, transparent 0);
+  background-image: radial-gradient(rgba(244, 242, 234, 0.035) 1px, transparent 0);
   background-size: 24px 24px;
 }
 
@@ -102,7 +96,7 @@ body {
 }
 
 ::selection {
-  background: rgba(255, 113, 56, 0.28);
+  background: rgba(244, 119, 54, 0.28);
   color: var(--ink);
 }
 
