@@ -57,11 +57,10 @@ export function Projects() {
                 role="tab"
                 aria-selected={activeFilter === f}
                 onClick={() => setActiveFilter(f)}
-                className={`rounded-xl px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
-                  activeFilter === f
-                    ? "bg-[var(--ei-cyan)] text-[#050811] font-semibold"
-                    : "border border-[var(--ei-border)] bg-[#0b1220] text-[#94a3b8] hover:text-[#f8fafc]"
-                }`}
+                className={`rounded-xl px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${activeFilter === f
+                  ? "bg-[var(--ei-cyan)] text-[#050811] font-semibold"
+                  : "border border-[var(--ei-border)] bg-[#0b1220] text-[#94a3b8] hover:text-[#f8fafc]"
+                  }`}
               >
                 {f}
               </button>

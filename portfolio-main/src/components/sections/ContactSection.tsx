@@ -2,15 +2,12 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Mail, Copy, Check, Github, Linkedin, Download, FileText, Send, X, ExternalLink } from "lucide-react";
+import { Mail, Copy, Check, Github, Linkedin, Download, FileText, X, ExternalLink } from "lucide-react";
 import { personalInfo } from "~/data/personal";
+import { ContactForm } from "~/components/ui/ContactForm";
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
-  const [name, setName] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const [resumeOpen, setResumeOpen] = useState(false);
 
   useEffect(() => {
@@ -26,18 +23,6 @@ export function ContactSection() {
     navigator.clipboard.writeText(personalInfo.email);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !subject.trim() || message.trim().length < 10) {
-      setError("Please provide your name, subject, and a message (at least 10 characters).");
-      return;
-    }
-    setError("");
-    window.location.href = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
-      `[Portfolio] ${subject.trim()} — ${name.trim()}`
-    )}&body=${encodeURIComponent(message.trim())}`;
   };
 
   const githubUrl =
@@ -153,93 +138,9 @@ export function ContactSection() {
             </div>
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="lg:col-span-7 ei-panel rounded-2xl p-6 space-y-4 flex flex-col justify-between"
-          >
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-xs text-[var(--ei-cyan)] uppercase tracking-wider">
-                  Direct Engineering Inquiry
-                </p>
-                <span className="font-mono text-[11px] text-[#94a3b8]">
-                  Kanpur, India &middot; Remote &amp; Relocation Ready
-                </span>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="exec-name"
-                    className="mb-1.5 block font-mono text-xs text-[#94a3b8]"
-                  >
-                    Your Name
-                  </label>
-                  <input
-                    id="exec-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Hiring Manager / Engineering Lead"
-                    className="w-full rounded-xl border border-[var(--ei-border)] bg-[#050811] px-3.5 py-2.5 text-sm text-[#f8fafc] placeholder:text-[#94a3b8]/50 focus:border-[var(--ei-cyan)] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="exec-subject"
-                    className="mb-1.5 block font-mono text-xs text-[#94a3b8]"
-                  >
-                    Subject
-                  </label>
-                  <input
-                    id="exec-subject"
-                    type="text"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    placeholder="Software Engineer Role / Project"
-                    className="w-full rounded-xl border border-[var(--ei-border)] bg-[#050811] px-3.5 py-2.5 text-sm text-[#f8fafc] placeholder:text-[#94a3b8]/50 focus:border-[var(--ei-cyan)] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="exec-msg"
-                  className="mb-1.5 block font-mono text-xs text-[#94a3b8]"
-                >
-                  Message
-                </label>
-                <textarea
-                  id="exec-msg"
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share role details, engineering stack, or project scope..."
-                  className="w-full rounded-xl border border-[var(--ei-border)] bg-[#050811] px-3.5 py-2.5 text-sm text-[#f8fafc] placeholder:text-[#94a3b8]/50 focus:border-[var(--ei-cyan)] focus:outline-none resize-none"
-                />
-              </div>
-
-              {error && (
-                <p role="alert" className="font-mono text-xs text-rose-400">
-                  {error}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--ei-cyan)] px-5 py-2.5 text-sm font-semibold text-[#050811] hover:opacity-90 cursor-pointer"
-              >
-                <Send size={15} />
-                Open in Mail Client
-              </button>
-              <span className="font-mono text-[11px] text-[#94a3b8]">
-                Opens your default email client pre-filled
-              </span>
-            </div>
-          </form>
+          <div className="lg:col-span-7">
+            <ContactForm defaultCategory="Job opportunity" />
+          </div>
         </div>
       </div>
 

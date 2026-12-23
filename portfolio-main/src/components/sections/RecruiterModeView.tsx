@@ -8,6 +8,7 @@ import { experiences } from "~/data/experience";
 import { certificates } from "~/data/certificates";
 import { skillCategories } from "~/data/skills";
 import { usePortfolioMode } from "~/components/providers/ModeProvider";
+import { ContactForm } from "~/components/ui/ContactForm";
 
 export function RecruiterModeView() {
   const { setMode } = usePortfolioMode();
@@ -265,6 +266,11 @@ export function RecruiterModeView() {
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Direct Recruiter Inquiry Form */}
+        <div id="recruiter-contact">
+          <ContactForm defaultCategory="Recruiter inquiry" />
         </div>
       </div>
     </div>
