@@ -15,8 +15,8 @@ const CHAPTERS = [
     description:
       "I build complete applications, connecting thoughtful interfaces with reliable APIs, databases and deployment workflows.",
     scrollMid: 0.29,
-    copperGlow: "rgba(244, 119, 54, 0.2)",
-    blueGlow: "rgba(18, 59, 80, 0.32)",
+    copperGlow: "rgba(244, 119, 54, 0.22)",
+    blueGlow: "rgba(18, 59, 80, 0.36)",
   },
   {
     id: "02",
@@ -27,8 +27,8 @@ const CHAPTERS = [
     description:
       "I develop intelligent applications that combine machine learning, automation and practical problem-solving to create meaningful digital experiences.",
     scrollMid: 0.47,
-    copperGlow: "rgba(244, 119, 54, 0.15)",
-    blueGlow: "rgba(18, 59, 80, 0.42)",
+    copperGlow: "rgba(244, 119, 54, 0.16)",
+    blueGlow: "rgba(18, 59, 80, 0.44)",
   },
   {
     id: "03",
@@ -39,8 +39,8 @@ const CHAPTERS = [
     description:
       "I approach software development with secure architecture, authentication, threat awareness and responsible engineering practices.",
     scrollMid: 0.65,
-    copperGlow: "rgba(244, 119, 54, 0.25)",
-    blueGlow: "rgba(18, 59, 80, 0.28)",
+    copperGlow: "rgba(244, 119, 54, 0.26)",
+    blueGlow: "rgba(18, 59, 80, 0.3)",
   },
   {
     id: "04",
@@ -51,18 +51,17 @@ const CHAPTERS = [
     description:
       "I build cloud-connected applications with real-time communication, responsive infrastructure and dependable deployment workflows.",
     scrollMid: 0.83,
-    copperGlow: "rgba(244, 119, 54, 0.18)",
-    blueGlow: "rgba(18, 59, 80, 0.38)",
+    copperGlow: "rgba(244, 119, 54, 0.2)",
+    blueGlow: "rgba(18, 59, 80, 0.4)",
   },
 ] as const;
 
 const INTRO_SPEECH =
   "Hi, I am Satyam Mishra, a Software Engineer and Full-Stack Developer specializing in AI Systems, Cybersecurity, and Cloud real-time architectures — including VenueVerse, serving over two hundred registered users.";
 
-const BLIND_COUNT = 48;
-
 export function Hero() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [stripCount, setStripCount] = useState(36);
   const [videoReady, setVideoReady] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -77,8 +76,10 @@ export function Hero() {
   const mediaLayerRef = useRef<HTMLDivElement>(null);
 
   const progressRef = useRef<number>(0);
-  const pointerXRef = useRef<number>(-1);
-  const smoothPointerXRef = useRef<number>(-1);
+  const pointerRef = useRef<{ x: number; y: number }>({ x: -1, y: -1 });
+  const smoothPointerRef = useRef<{ x: number; y: number }>({ x: -1, y: -1 });
+  const inViewRef = useRef<boolean>(true);
+  const rafRef = useRef<number>(0);
 
   const chapter = CHAPTERS[activeIdx];
 
@@ -91,12 +92,21 @@ export function Hero() {
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(mq.matches);
-    const t = setTimeout(update, 0);
-    mq.addEventListener("change", update);
+    const updateRM = () => setReducedMotion(mq.matches);
+    const updateSize = () => {
+      const w = window.innerWidth;
+      setStripCount(w >= 1024 ? 36 : w >= 768 ? 24 : 16);
+    };
+    const t = setTimeout(() => {
+      updateRM();
+      updateSize();
+    }, 0);
+    mq.addEventListener("change", updateRM);
+    window.addEventListener("resize", updateSize, { passive: true });
     return () => {
       clearTimeout(t);
-      mq.removeEventListener("change", update);
+      mq.removeEventListener("change", updateRM);
+      window.removeEventListener("resize", updateSize);
     };
   }, []);
 
@@ -108,41 +118,16 @@ export function Hero() {
     };
   }, []);
 
-  // Unified 6-phase scroll + pointer rAF controller (zero per-frame React setState)
+  // Coordinated scroll + pointer rAF scheduler (zero idle CPU)
   useEffect(() => {
-    let raf = 0;
-
-    const onScroll = () => {
-      const el = heroRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const range = Math.max(1, el.offsetHeight - window.innerHeight);
-      const p = Math.min(1, Math.max(0, -rect.top / range));
-      progressRef.current = p;
-
-      const idx = p < 0.38 ? 0 : p < 0.56 ? 1 : p < 0.74 ? 2 : 3;
-      setActiveIdx((prev) => (prev === idx ? prev : idx));
-    };
-
-    const onPointerMove = (e: MouseEvent) => {
-      if (window.matchMedia("(pointer: coarse)").matches) return;
-      pointerXRef.current = e.clientX / Math.max(1, window.innerWidth);
-    };
-
-    const onPointerLeave = () => {
-      pointerXRef.current = -1;
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    window.addEventListener("mousemove", onPointerMove, { passive: true });
-    window.addEventListener("mouseleave", onPointerLeave);
-
     if (reducedMotion) {
-      // Static accessible state for reduced-motion users
       if (blindsContainerRef.current) {
         blindsContainerRef.current.style.opacity = "0";
+      }
+      if (mediaLayerRef.current) {
+        mediaLayerRef.current.style.opacity = "1";
+        mediaLayerRef.current.style.maskImage = "none";
+        mediaLayerRef.current.style.webkitMaskImage = "none";
       }
       if (entranceRef.current) {
         entranceRef.current.style.opacity = "0";
@@ -152,56 +137,92 @@ export function Hero() {
         mainStageRef.current.style.opacity = "1";
         mainStageRef.current.style.pointerEvents = "auto";
       }
-      return () => {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-        window.removeEventListener("mousemove", onPointerMove);
-        window.removeEventListener("mouseleave", onPointerLeave);
-      };
+      return;
     }
 
-    const tick = () => {
+    const applyFrame = () => {
+      rafRef.current = 0;
+      if (!inViewRef.current || document.hidden) return;
+
       const p = progressRef.current;
+      let needsMoreFrames = false;
 
       // Smooth pointer interpolation
-      if (pointerXRef.current < 0) {
-        smoothPointerXRef.current = -1;
-      } else if (smoothPointerXRef.current < 0) {
-        smoothPointerXRef.current = pointerXRef.current;
+      if (pointerRef.current.x < 0) {
+        smoothPointerRef.current = { x: -1, y: -1 };
+      } else if (smoothPointerRef.current.x < 0) {
+        smoothPointerRef.current = { ...pointerRef.current };
       } else {
-        smoothPointerXRef.current +=
-          (pointerXRef.current - smoothPointerXRef.current) * 0.14;
+        const dx = pointerRef.current.x - smoothPointerRef.current.x;
+        const dy = pointerRef.current.y - smoothPointerRef.current.y;
+        if (Math.abs(dx) > 0.002 || Math.abs(dy) > 0.002) {
+          smoothPointerRef.current.x += dx * 0.22;
+          smoothPointerRef.current.y += dy * 0.22;
+          needsMoreFrames = true;
+        } else {
+          smoothPointerRef.current = { ...pointerRef.current };
+        }
       }
 
-      // Phase 1-2 (0..0.18): Blinds opening & Entrance transition
       const blindsOpen = Math.min(1, Math.max(0, p / 0.18));
       const entranceOpacity = Math.max(0, 1 - p / 0.14);
       const mainOpacity = Math.min(1, Math.max(0, (p - 0.1) / 0.1));
       const exitOpacity = p > 0.92 ? Math.max(0.2, 1 - (p - 0.92) / 0.08) : 1;
+      const scrollPortraitReveal = Math.min(1, Math.max(0, p / 0.16));
 
+      // LAYER 2: Independent Portrait Reveal Mask (0% visible initially!)
+      if (mediaLayerRef.current) {
+        const px = smoothPointerRef.current.x;
+        const py = smoothPointerRef.current.y;
+
+        if (scrollPortraitReveal > 0.02) {
+          // Scroll-controlled full reveal
+          const radiusPct = Math.round(18 + scrollPortraitReveal * 110);
+          const mask =
+            scrollPortraitReveal >= 0.85
+              ? "none"
+              : `radial-gradient(circle ${radiusPct}vw at 58% 45%, #000 40%, rgba(0,0,0,0.7) 75%, transparent 100%)`;
+          mediaLayerRef.current.style.opacity = String(
+            Math.min(1, scrollPortraitReveal * 1.15) * exitOpacity
+          );
+          mediaLayerRef.current.style.maskImage = mask;
+          mediaLayerRef.current.style.webkitMaskImage = mask;
+        } else if (px >= 0) {
+          // Localized cursor-only reveal (~180px radius around pointer)
+          const mask = `radial-gradient(180px circle at ${(px * 100).toFixed(2)}% ${(py * 100).toFixed(2)}%, #000 0%, rgba(0,0,0,0.85) 38%, transparent 100%)`;
+          mediaLayerRef.current.style.opacity = "1";
+          mediaLayerRef.current.style.maskImage = mask;
+          mediaLayerRef.current.style.webkitMaskImage = mask;
+        } else {
+          // 100% hidden initially and when cursor exits
+          mediaLayerRef.current.style.opacity = "0";
+        }
+      }
+
+      // LAYER 3: Translucent Glassmorphism Blinds
       if (blindsContainerRef.current) {
         const visible = blindsOpen < 0.99;
         blindsContainerRef.current.style.opacity = visible
-          ? String(1 - Math.max(0, (blindsOpen - 0.85) / 0.15))
+          ? String(1 - Math.max(0, (blindsOpen - 0.82) / 0.18))
           : "0";
-        blindsContainerRef.current.style.pointerEvents = "none";
       }
 
       if (blindsOpen < 0.99) {
-        const px = smoothPointerXRef.current;
-        for (let i = 0; i < BLIND_COUNT; i++) {
+        const px = smoothPointerRef.current.x;
+        const radius = 0.15;
+        for (let i = 0; i < stripCount; i++) {
           const strip = blindRefs.current[i];
           if (!strip) continue;
-          const center = (i + 0.5) / BLIND_COUNT;
+          const center = (i + 0.5) / stripCount;
           let prox = 0;
           if (px >= 0) {
             const dist = Math.abs(center - px);
-            if (dist < 0.16) {
-              prox = Math.pow(1 - dist / 0.16, 1.6) * 0.78;
+            if (dist < radius) {
+              prox = Math.pow(1 - dist / radius, 1.5) * 0.72;
             }
           }
           const openAmount = Math.min(1, blindsOpen + prox * (1 - blindsOpen));
-          const scaleX = Math.max(0, 0.9 - openAmount * 0.9);
+          const scaleX = Math.max(0, 0.96 - openAmount * 0.96);
           strip.style.transform = `scaleX(${scaleX.toFixed(3)})`;
         }
       }
@@ -217,39 +238,102 @@ export function Hero() {
         mainStageRef.current.style.pointerEvents = mainOpacity > 0.2 ? "auto" : "none";
       }
 
-      if (mediaLayerRef.current) {
-        mediaLayerRef.current.style.opacity = String(exitOpacity);
-      }
-
-      // Phase 5 (0.16..0.94): Scroll-scrubbed video head rotation
+      // Scroll-scrubbed video head rotation
       const v = videoRef.current;
-      const el = heroRef.current;
-      if (v && el && v.readyState >= 2 && !videoError) {
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom > 0 && rect.top <= window.innerHeight) {
-          const videoProg = Math.min(1, Math.max(0, (p - 0.16) / 0.78));
-          const duration =
-            Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 8;
-          const desired = videoProg * (duration - 0.15);
-          const diff = desired - v.currentTime;
-          if (Math.abs(diff) > 0.025 && !v.seeking) {
-            v.currentTime = v.currentTime + diff * 0.24;
+      if (v && v.readyState >= 2 && !videoError && p >= 0.14) {
+        const videoProg = Math.min(1, Math.max(0, (p - 0.16) / 0.78));
+        const duration =
+          Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 8;
+        const desired = videoProg * (duration - 0.15);
+        const diff = desired - v.currentTime;
+        if (Math.abs(diff) > 0.03) {
+          if (!v.seeking) {
+            v.currentTime = v.currentTime + diff * 0.26;
           }
+          needsMoreFrames = true;
         }
       }
 
-      raf = requestAnimationFrame(tick);
+      if (needsMoreFrames) {
+        rafRef.current = requestAnimationFrame(applyFrame);
+      }
     };
-    raf = requestAnimationFrame(tick);
+
+    const scheduleFrame = () => {
+      if (!rafRef.current && inViewRef.current && !document.hidden) {
+        rafRef.current = requestAnimationFrame(applyFrame);
+      }
+    };
+
+    const onScroll = () => {
+      const el = heroRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const range = Math.max(1, el.offsetHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, -rect.top / range));
+      progressRef.current = p;
+
+      const idx = p < 0.38 ? 0 : p < 0.56 ? 1 : p < 0.74 ? 2 : 3;
+      setActiveIdx((prev) => (prev === idx ? prev : idx));
+      scheduleFrame();
+    };
+
+    const onPointerMove = (e: MouseEvent) => {
+      if (window.matchMedia("(pointer: coarse)").matches) return;
+      if (progressRef.current >= 0.18) return;
+      pointerRef.current = {
+        x: e.clientX / Math.max(1, window.innerWidth),
+        y: e.clientY / Math.max(1, window.innerHeight),
+      };
+      scheduleFrame();
+    };
+
+    const onPointerLeave = () => {
+      pointerRef.current = { x: -1, y: -1 };
+      scheduleFrame();
+    };
+
+    const onVisChange = () => {
+      if (document.hidden && rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inViewRef.current = entry.isIntersecting;
+        if (!entry.isIntersecting && rafRef.current) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        } else if (entry.isIntersecting) {
+          scheduleFrame();
+        }
+      },
+      { threshold: 0 }
+    );
+    if (heroRef.current) io.observe(heroRef.current);
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("mousemove", onPointerMove, { passive: true });
+    document.addEventListener("mouseleave", onPointerLeave);
+    window.addEventListener("blur", onPointerLeave);
+    document.addEventListener("visibilitychange", onVisChange);
 
     return () => {
+      io.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
       window.removeEventListener("mousemove", onPointerMove);
-      window.removeEventListener("mouseleave", onPointerLeave);
-      cancelAnimationFrame(raf);
+      document.removeEventListener("mouseleave", onPointerLeave);
+      window.removeEventListener("blur", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisChange);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
     };
-  }, [reducedMotion, videoError]);
+  }, [reducedMotion, videoError, stripCount]);
 
   const handleVideoReady = useCallback(() => {
     setVideoReady(true);
@@ -311,14 +395,25 @@ export function Hero() {
     <section
       ref={heroRef}
       id="hero"
-      className="relative w-full h-[420svh] bg-[#0D0D10]"
+      className="relative w-full h-[380svh] bg-[#0D0D10]"
     >
       {/* PINNED 100svh CINEMATIC STAGE */}
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex flex-col justify-between">
-        {/* LAYER 1: Portrait & Scroll-Scrubbed Video Environment */}
+        {/* LAYER 1: Atmospheric Background Lighting (always visible through translucent glass) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              "radial-gradient(62% 72% at 72% 48%, rgba(244, 119, 54, 0.22), transparent 66%), radial-gradient(60% 70% at 22% 44%, rgba(18, 59, 80, 0.44), transparent 70%), #0D0D10",
+          }}
+        />
+
+        {/* LAYER 2: Authentic Portrait & Video with Independent Reveal Mask (0% opacity initially!) */}
         <div
           ref={mediaLayerRef}
-          className="pointer-events-none absolute inset-0 overflow-hidden"
+          style={{ opacity: 0 }}
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
         >
           <Image
             src="/profile/hero-cinematic-v5.webp"
@@ -326,7 +421,7 @@ export function Hero() {
             fill
             priority
             sizes="100vw"
-            className={`object-cover object-[58%_18%] transition-opacity duration-700 select-none ${
+            className={`object-cover object-[58%_18%] transition-opacity duration-500 select-none ${
               videoReady && !reducedMotion && !videoError ? "opacity-0" : "opacity-100"
             }`}
           />
@@ -338,18 +433,17 @@ export function Hero() {
               poster="/profile/hero-cinematic-v5.webp"
               muted
               playsInline
-              preload="auto"
+              preload="metadata"
               onCanPlay={handleVideoReady}
               onLoadedData={handleVideoReady}
               onError={() => setVideoError(true)}
               aria-hidden="true"
-              className={`h-full w-full object-cover object-[56%_18%] md:object-[60%_16%] transition-opacity duration-700 select-none ${
+              className={`h-full w-full object-cover object-[56%_18%] md:object-[60%_16%] transition-opacity duration-500 select-none ${
                 videoReady ? "opacity-100" : "opacity-0"
               }`}
             />
           )}
 
-          {/* Negative-space left gradient */}
           <div
             aria-hidden="true"
             className="absolute inset-0"
@@ -359,7 +453,6 @@ export function Hero() {
             }}
           />
 
-          {/* Lower-right watermark soft corner blend */}
           <div
             aria-hidden="true"
             className="absolute inset-0"
@@ -369,10 +462,9 @@ export function Hero() {
             }}
           />
 
-          {/* Chapter-responsive atmospheric lighting */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 transition-all duration-700"
+            className="absolute inset-0 transition-opacity duration-500"
             style={{
               background: `radial-gradient(55% 65% at 65% 45%, ${chapter.copperGlow}, transparent 68%), radial-gradient(55% 65% at 25% 50%, ${chapter.blueGlow}, transparent 72%)`,
             }}
@@ -388,25 +480,30 @@ export function Hero() {
           />
         </div>
 
-        {/* LAYER 2: Interactive Vertical Venetian Blinds (48 strips) */}
+        {/* LAYER 3: Translucent Smoked-Glassmorphism Vertical Blinds (lightweight GPU transforms) */}
         <div
           ref={blindsContainerRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-20 flex"
         >
-          {Array.from({ length: BLIND_COUNT }).map((_, i) => (
+          {Array.from({ length: stripCount }).map((_, i) => (
             <div
               key={i}
               ref={(el) => {
                 blindRefs.current[i] = el;
               }}
-              className="h-full flex-1 bg-[#0B0B0F] origin-center border-r border-[#F47736]/[0.04]"
-              style={{ transform: "scaleX(0.9)" }}
+              className="h-full flex-1 origin-center border-r border-[#F4F2EA]/[0.06]"
+              style={{
+                transform: "scaleX(0.96)",
+                background:
+                  "linear-gradient(180deg, rgba(16,18,26,0.62) 0%, rgba(12,13,19,0.44) 50%, rgba(16,18,26,0.64) 100%)",
+                boxShadow: "inset 1px 0 0 rgba(255,255,255,0.03)",
+              }}
             />
           ))}
         </div>
 
-        {/* LAYER 3A: PHASE ONE ENTRANCE (0% – 14% scroll) */}
+        {/* LAYER 4A: PHASE ONE ENTRANCE */}
         <div
           ref={entranceRef}
           className="absolute inset-0 z-30 flex flex-col justify-between pt-24 pb-7 px-6 md:px-12"
@@ -448,14 +545,13 @@ export function Hero() {
           </div>
         </div>
 
-        {/* LAYER 3B: PHASE THREE–SIX MAIN HERO & 4 CHAPTERS (14% – 100% scroll) */}
+        {/* LAYER 4B: MAIN HERO & 4 CHAPTERS */}
         <div
           ref={mainStageRef}
           style={{ opacity: 0, pointerEvents: "none" }}
           className="relative z-30 w-full flex-1 flex flex-col justify-between pt-24 pb-6 px-6 md:px-12"
         >
           <div className="w-full flex-1 flex flex-col justify-between md:grid md:grid-cols-12 md:items-start gap-6">
-            {/* Upper-Left Main Typography & Capability Selectors */}
             <div className="md:col-span-6 lg:col-span-5 space-y-5 pt-2 md:pt-6">
               <div className="space-y-1.5">
                 <p className="font-mono text-xs tracking-[0.22em] uppercase text-[#F47736]">
@@ -508,7 +604,6 @@ export function Hero() {
               </div>
             </div>
 
-            {/* Right: Vertical Chapter Indicator + Lower-Right Active Chapter Description */}
             <div className="md:col-span-6 lg:col-span-7 flex flex-col justify-between items-start md:items-end md:h-full md:min-h-[66svh] gap-6">
               <div className="hidden md:flex flex-col items-end gap-3 pt-8">
                 {CHAPTERS.map((ch, idx) => {
@@ -545,7 +640,7 @@ export function Hero() {
 
               <div
                 key={chapter.id}
-                className="w-full md:max-w-sm md:text-right space-y-2 pb-2 md:pb-6 transition-all duration-500"
+                className="w-full md:max-w-sm md:text-right space-y-2 pb-2 md:pb-6 transition-opacity duration-300"
               >
                 <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F47736]">
                   {chapter.id} &mdash; {chapter.label}
@@ -560,7 +655,6 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Bottom Hero Controls */}
           <div className="w-full border-t border-[#24242B]/80 pt-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <button
