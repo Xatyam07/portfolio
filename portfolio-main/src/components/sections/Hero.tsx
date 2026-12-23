@@ -83,7 +83,7 @@ export function Hero({ profileImage = "/profile/hero-cinematic.webp" }: HeroProp
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[center_22%] md:object-[center_18%] brightness-95 contrast-105 transition-transform duration-300 ease-out"
+            className="object-cover object-[center_36%] md:object-[center_40%] brightness-95 contrast-105 transition-transform duration-300 ease-out"
             style={{
               transform: `translate3d(${parallaxX}px, ${parallaxY}px, 0) scale(${1.06 - blindsOpen * 0.04})`,
             }}
