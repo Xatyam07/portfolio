@@ -12,8 +12,8 @@ interface ModeContextValue {
 
 const ModeContext = createContext<ModeContextValue>({
   mode: "immersive",
-  setMode: () => {},
-  toggleMode: () => {},
+  setMode: () => { },
+  toggleMode: () => { },
 });
 
 export function ModeProvider({ children }: { children: React.ReactNode }) {

@@ -67,11 +67,10 @@ export function Certificate() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-xl px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[var(--ei-accent-primary)] text-[#070B14] font-semibold"
-                      : "border border-[var(--ei-border)] bg-[var(--ei-bg-elevated)] text-[var(--ei-text-secondary)] hover:border-[var(--ei-border-hover)] hover:text-[var(--ei-text-primary)]"
-                  }`}
+                  className={`rounded-xl px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${active
+                    ? "bg-[var(--ei-accent-primary)] text-[#070B14] font-semibold"
+                    : "border border-[var(--ei-border)] bg-[var(--ei-bg-elevated)] text-[var(--ei-text-secondary)] hover:border-[var(--ei-border-hover)] hover:text-[var(--ei-text-primary)]"
+                    }`}
                 >
                   {cat}
                 </button>

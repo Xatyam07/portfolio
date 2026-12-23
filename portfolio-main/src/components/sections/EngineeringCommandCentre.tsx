@@ -77,11 +77,10 @@ export function EngineeringCommandCentre({
                   key={p.id}
                   type="button"
                   onClick={() => setSelectedProjId(p.id)}
-                  className={`rounded-xl px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
-                    p.id === selectedProjId
-                      ? "bg-[var(--ei-cyan)] text-[#050811] font-semibold"
-                      : "border border-[var(--ei-border)] bg-[#050811] text-[#94a3b8] hover:text-[#f8fafc]"
-                  }`}
+                  className={`rounded-xl px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${p.id === selectedProjId
+                    ? "bg-[var(--ei-cyan)] text-[#050811] font-semibold"
+                    : "border border-[var(--ei-border)] bg-[#050811] text-[#94a3b8] hover:text-[#f8fafc]"
+                    }`}
                 >
                   {p.title}
                 </button>
@@ -188,11 +187,10 @@ export function EngineeringCommandCentre({
                 key={cat}
                 type="button"
                 onClick={() => setSkillCat(cat)}
-                className={`rounded-lg px-3 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
-                  skillCat === cat
-                    ? "bg-[var(--ei-cyan)] text-[#050811] font-semibold"
-                    : "border border-[var(--ei-border)] bg-[#0b1220] text-[#94a3b8] hover:text-[#f8fafc]"
-                }`}
+                className={`rounded-lg px-3 py-1 font-mono text-[11px] transition-colors cursor-pointer ${skillCat === cat
+                  ? "bg-[var(--ei-cyan)] text-[#050811] font-semibold"
+                  : "border border-[var(--ei-border)] bg-[#0b1220] text-[#94a3b8] hover:text-[#f8fafc]"
+                  }`}
               >
                 {cat}
               </button>
