@@ -160,6 +160,19 @@ export function Hero() {
             sizes="(max-width: 1280px) 72vh, 80vh"
             className="object-contain object-bottom select-none"
           />
+          {/* Seamless 4-edge feathering to eliminate any vertical/horizontal boundary */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#0D0D10] via-[#0D0D10]/70 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-[#0D0D10] via-[#0D0D10]/70 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0D0D10] via-[#0D0D10]/60 to-transparent"
+          />
         </div>
         {/* Seamless bottom fade into next section */}
         <div
@@ -205,6 +218,18 @@ export function Hero() {
                   priority
                   sizes="92vw"
                   className="object-contain object-top select-none"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#0D0D10] to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0D0D10] to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#0D0D10] to-transparent"
                 />
               </div>
               <div
