@@ -317,14 +317,16 @@ export function Hero() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("mousemove", onPointerMove, { passive: true });
-    window.addEventListener("mouseleave", onPointerLeave);
+    document.addEventListener("mouseleave", onPointerLeave);
+    window.addEventListener("blur", onPointerLeave);
     document.addEventListener("visibilitychange", onVisChange);
 
     return () => {
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onPointerMove);
-      window.removeEventListener("mouseleave", onPointerLeave);
+      document.removeEventListener("mouseleave", onPointerLeave);
+      window.removeEventListener("blur", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisChange);
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
