@@ -19,10 +19,11 @@ interface HeroProps {
   profileImage?: string;
 }
 
-export function Hero({ profileImage = "/profile/image2.jpeg" }: HeroProps) {
+export function Hero({ profileImage = "/profile/hero-cinematic.webp" }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [scrollProg, setScrollProg] = useState(0);
   const [mouseX, setMouseX] = useState<number | null>(null);
+  const [mouseY, setMouseY] = useState<number | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -55,6 +56,9 @@ export function Hero({ profileImage = "/profile/image2.jpeg" }: HeroProps) {
     personalInfo.socials.find((s) => s.platform === "LinkedIn")?.url ??
     "https://www.linkedin.com/in/satyam-mishra-786by4/";
 
+  const parallaxX = mouseX !== null ? (mouseX - 0.5) * -18 : 0;
+  const parallaxY = mouseY !== null ? (mouseY - 0.5) * -12 : 0;
+
   return (
     <section
       id="cover"
@@ -62,22 +66,26 @@ export function Hero({ profileImage = "/profile/image2.jpeg" }: HeroProps) {
       onMouseMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         setMouseX((e.clientX - rect.left) / rect.width);
+        setMouseY((e.clientY - rect.top) / rect.height);
       }}
-      onMouseLeave={() => setMouseX(null)}
+      onMouseLeave={() => {
+        setMouseX(null);
+        setMouseY(null);
+      }}
       className="relative h-[220vh] md:h-[320vh] bg-[#0a0a0f]"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {/* Background Portrait with cinematic studio lighting */}
+        {/* Background Portrait with cinematic metro environment & cursor parallax */}
         <div className="absolute inset-0">
           <Image
             src={profileImage}
-            alt="Satyam Mishra portrait"
+            alt="Satyam Mishra in cinematic metro environment"
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center brightness-90 contrast-110 transition-transform duration-700"
+            className="object-cover object-[center_22%] md:object-[center_18%] brightness-95 contrast-105 transition-transform duration-300 ease-out"
             style={{
-              transform: `scale(${1.04 - blindsOpen * 0.04})`,
+              transform: `translate3d(${parallaxX}px, ${parallaxY}px, 0) scale(${1.06 - blindsOpen * 0.04})`,
             }}
           />
           {/* Deep studio gradient & warm rim glow */}

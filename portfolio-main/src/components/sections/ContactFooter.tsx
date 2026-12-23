@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { ArrowUpRight, ArrowDown, X, Download, ExternalLink } from "lucide-react";
 import { personalInfo } from "~/data/personal";
 
@@ -33,7 +34,13 @@ const PROJECT_TYPES = [
 const BUDGETS = ["Under ₹25k", "₹25k – ₹1L", "₹1L – ₹3L", "₹3L+", "Not sure yet"];
 const TIMELINES = ["ASAP", "1 month", "2–3 months", "Flexible"];
 
-export function ContactFooter() {
+interface ContactFooterProps {
+  recruiterImage?: string;
+}
+
+export function ContactFooter({
+  recruiterImage = "/profile/recruiter-formal.webp",
+}: ContactFooterProps) {
   const [projectType, setProjectType] = useState("Web app");
   const [budget, setBudget] = useState("Not sure yet");
   const [timeline, setTimeline] = useState("Flexible");
@@ -139,12 +146,25 @@ export function ContactFooter() {
           {/* Left Card: For Recruiters */}
           <div className="lg:col-span-5 rounded-2xl border border-[#f5f2ea]/12 bg-[#0d0d14] p-7 flex flex-col justify-between">
             <div>
-              <p className="font-mono text-[11px] tracking-[0.18em] text-[#f5f2ea]/55 uppercase">
-                FOR RECRUITERS
-              </p>
-              <h4 className="mt-3 font-sans text-2xl font-bold text-[#f5f2ea]">
-                Hiring for 2027?
-              </h4>
+              <div className="flex items-center gap-4">
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#f5f2ea]/20 bg-[#0a0a0f]">
+                  <Image
+                    src={recruiterImage}
+                    alt="Satyam Mishra formal portrait"
+                    fill
+                    sizes="64px"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div>
+                  <p className="font-mono text-[11px] tracking-[0.18em] text-[#f5f2ea]/55 uppercase">
+                    FOR RECRUITERS
+                  </p>
+                  <h4 className="mt-1 font-sans text-2xl font-bold text-[#f5f2ea]">
+                    Hiring for 2027?
+                  </h4>
+                </div>
+              </div>
 
               <ul className="mt-6 space-y-2.5 text-sm text-[#f5f2ea]/75">
                 <li>&mdash; Open to full-time and internship roles</li>

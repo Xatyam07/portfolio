@@ -5,21 +5,19 @@ import { Projects } from "~/components/sections/Projects";
 import { EngineeringDesk } from "~/components/sections/EngineeringDesk";
 import { ContactFooter } from "~/components/sections/ContactFooter";
 
-import { getProfileImages } from "~/lib/profile";
 import { getGitHubSummary } from "~/lib/github";
 
 export default async function Home() {
-  const profileImages = getProfileImages();
   const githubData = await getGitHubSummary();
 
   return (
     <>
       <Preloader />
-      <Hero profileImage={profileImages[0]} />
+      <Hero profileImage="/profile/hero-cinematic.webp" />
       <MetroJourney />
       <Projects />
       <EngineeringDesk githubProfile={githubData.profile} />
-      <ContactFooter />
+      <ContactFooter recruiterImage="/profile/recruiter-formal.webp" />
     </>
   );
 }

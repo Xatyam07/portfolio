@@ -7,7 +7,7 @@ export const personalInfo: PersonalInfo = {
   bio: "Product-focused Software Engineer and Founder & Lead Developer of VenueVerse (200+ registered platform users). I build, deploy, and maintain functional full-stack, AI-powered, and real-time Android products serving real users in production.",
   email: "xatyammishra07@gmail.com",
   location: "Kanpur, India",
-  profileImage: "/profile/image2.jpeg",
+  profileImage: "/profile/recruiter-formal.webp",
   resumeUrl: "/Satyam_Mishra_Resume.pdf",
   socials: [
     {
