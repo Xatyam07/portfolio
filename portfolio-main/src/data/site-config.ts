@@ -1,9 +1,9 @@
 import { SiteConfig } from "~/types/data";
 
 export const siteConfig: SiteConfig = {
-  title: "Satyam Mishra — Full Stack Developer",
+  title: "Satyam Mishra — Software Engineer | Full Stack Developer | AI & Cybersecurity",
   description:
-    "Satyam Mishra — Full Stack Developer, AI Developer, Cybersecurity Enthusiast, Java Full Stack Developer, and Founder of VenueVerse. Building real-time platforms and AI products.",
+    "Satyam Mishra — Engineering Intelligence. Building intelligent applications, secure systems, and production-deployed software including VenueVerse (200+ users), GuardianX, CyberThreatAI, and HomeSphere AI.",
   url: "https://www.satyam.site",
   ogImage: "/og-image.png",
   author: "Satyam Mishra",

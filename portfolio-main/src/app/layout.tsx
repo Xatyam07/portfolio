@@ -1,20 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Lora } from "next/font/google";
+import { Inter, JetBrains_Mono, Lora, Space_Grotesk } from "next/font/google";
 import { siteConfig } from "~/data/site-config";
 import { personalInfo } from "~/data/personal";
 import { projects } from "~/data/projects";
+import { ModeProvider } from "~/components/providers/ModeProvider";
 import { SmoothScroll } from "~/components/providers/SmoothScroll";
 import { ScrollProgress } from "~/components/ui/ScrollProgress";
 import { Navbar } from "~/components/ui/Navbar";
+import { CommandPalette } from "~/components/ui/CommandPalette";
+import { Footer } from "~/components/ui/Footer";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
 });
 
@@ -96,17 +104,21 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${lora.variable} antialiased bg-[#0a0a0f] text-[#f5f2ea]`}
+        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${lora.variable} antialiased bg-[#050811] text-[#f8fafc]`}
       >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        <SmoothScroll>
-          <ScrollProgress />
-          <Navbar />
-          <main>{children}</main>
-        </SmoothScroll>
+        <ModeProvider>
+          <SmoothScroll>
+            <ScrollProgress />
+            <Navbar />
+            <CommandPalette />
+            <main>{children}</main>
+            <Footer />
+          </SmoothScroll>
+        </ModeProvider>
       </body>
     </html>
   );

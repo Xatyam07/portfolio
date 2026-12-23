@@ -4,7 +4,7 @@ export const projects: Project[] = [
   {
     id: "venueverse",
     title: "VenueVerse",
-    subtitle: "Founder & Lead Developer · AI-Powered Venue Discovery & Booking Platform (200+ Users)",
+    subtitle: "Lead Developer · AI-Powered Venue Discovery & Booking Platform (200+ Users)",
     category: "Live in Production · Real-World Product",
     categories: ["Full Stack", "AI/ML"],
     description:
@@ -52,7 +52,7 @@ export const projects: Project[] = [
       problem:
         "Event customers struggle to discover and compare venues across fragmented listings, while venue and hotel owners lack a unified multi-role platform to manage listings, availability, media, and booking inquiries.",
       solution:
-        "As Founder & Lead Developer, I engineered VenueVerse end-to-end as a real-world production product—combining Next.js multi-role dashboards (Customer, Venue Owner, Admin), FastAPI/Node.js REST APIs, Firebase & JWT authentication, PostgreSQL persistence, Cloudinary media delivery, and AI-powered recommendations, currently providing free access to 200+ registered users.",
+        "As Lead Developer and Product Developer, I engineered VenueVerse end-to-end as a real-world production product—combining Next.js multi-role dashboards (Customer, Venue Owner, Admin), FastAPI/Node.js REST APIs, Firebase & JWT authentication, PostgreSQL persistence, Cloudinary media delivery, and AI-powered recommendations, currently providing free access to 200+ registered users.",
       architecture: [
         {
           id: "vv-fe",

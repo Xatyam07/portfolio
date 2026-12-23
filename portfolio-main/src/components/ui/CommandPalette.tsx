@@ -16,7 +16,7 @@ import {
   Mail,
   X,
 } from "lucide-react";
-import { useTheme } from "~/components/providers/ThemeProvider";
+import { usePortfolioMode } from "~/components/providers/ModeProvider";
 import { personalInfo } from "~/data/personal";
 
 interface CommandItem {
@@ -32,7 +32,7 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { theme, toggleTheme } = useTheme();
+  const { mode, toggleMode } = usePortfolioMode();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -161,12 +161,12 @@ export function CommandPalette() {
         },
       },
       {
-        id: "theme",
-        label: "Toggle Theme",
-        hint: `Switch to ${theme === "dark" ? "Light" : "Dark"} mode`,
-        icon: theme === "dark" ? Sun : Moon,
+        id: "mode",
+        label: "Switch Portfolio Mode",
+        hint: `Switch to ${mode === "immersive" ? "Recruiter" : "Immersive"} mode`,
+        icon: mode === "immersive" ? Sun : Moon,
         action: () => {
-          toggleTheme();
+          toggleMode();
           setOpen(false);
         },
       },
@@ -178,7 +178,7 @@ export function CommandPalette() {
         action: () => scrollTo("#contact"),
       },
     ],
-    [theme, toggleTheme]
+    [mode, toggleMode]
   );
 
   const filtered = useMemo(() => {
