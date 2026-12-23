@@ -152,11 +152,11 @@ export function ContactSection() {
             </div>
           </div>
 
-          {/* Right: Direct Inquiry Form (Resend API) */}
-          <div className="lg:col-span-7 rounded-2xl border border-[#FF7138]/30 bg-[#111116] p-6 sm:p-8">
+          {/* Right: Contact Form */}
+          <div className="lg:col-span-7 rounded-2xl border border-[#24242B] bg-[#111217] p-5 sm:p-8">
             <div className="mb-5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#FF7138]">
-                Direct Inquiry
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F47736]">
+                Get in Touch
               </p>
               <h3 className="mt-1.5 font-display text-2xl font-bold text-[#F4F2EA]">
                 Send a message
