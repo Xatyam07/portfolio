@@ -8,34 +8,33 @@
 }
 
 :root {
-  --bg: #0a0a0f;
-  --surface: #111118;
-  --surface-elevated: #16161f;
-  --ink: #f5f2ea;
-  --ink-muted: rgba(245, 242, 234, 0.62);
-  --ink-subtle: rgba(245, 242, 234, 0.38);
-  --accent: #f59e0b;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --border: rgba(245, 242, 234, 0.1);
-  --border-hover: rgba(245, 158, 11, 0.45);
+  --bg: #0B0B0F;
+  --bg-secondary: #111116;
+  --ink: #F4F2EA;
+  --ink-muted: #A4A4A9;
+  --accent: #FF7138;
+  --accent-blue: #245C78;
+  --border: #24242B;
+  --border-hover: rgba(255, 113, 56, 0.5);
 
-  /* Backward-compatible variable aliases for secondary views */
-  --ei-bg: #0a0a0f;
-  --ei-bg-primary: #0a0a0f;
-  --ei-bg-secondary: #111118;
-  --ei-surface: #111118;
-  --ei-surface-glass: rgba(17, 17, 24, 0.82);
-  --ei-cyan: #f59e0b;
-  --ei-accent-primary: #f59e0b;
-  --ei-indigo: #fb923c;
-  --ei-amber: #f59e0b;
+  /* Variable aliases for shared UI components */
+  --ei-bg: #0B0B0F;
+  --ei-bg-primary: #0B0B0F;
+  --ei-bg-secondary: #111116;
+  --ei-bg-elevated: #111116;
+  --ei-surface: #111116;
+  --ei-surface-glass: rgba(17, 17, 22, 0.85);
+  --ei-cyan: #FF7138;
+  --ei-accent-primary: #FF7138;
+  --ei-indigo: #245C78;
+  --ei-amber: #FF7138;
   --ei-emerald: #10b981;
-  --ei-text: #f5f2ea;
-  --ei-text-primary: #f5f2ea;
-  --ei-muted: rgba(245, 242, 234, 0.62);
-  --ei-text-secondary: rgba(245, 242, 234, 0.62);
-  --ei-border: rgba(245, 242, 234, 0.1);
-  --ei-border-hover: rgba(245, 158, 11, 0.45);
+  --ei-text: #F4F2EA;
+  --ei-text-primary: #F4F2EA;
+  --ei-muted: #A4A4A9;
+  --ei-text-secondary: #A4A4A9;
+  --ei-border: #24242B;
+  --ei-border-hover: rgba(255, 113, 56, 0.5);
 }
 
 html {
@@ -61,12 +60,12 @@ body {
 
 .editorial-outline {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(245, 242, 234, 0.42);
+  -webkit-text-stroke: 1.5px rgba(244, 242, 234, 0.38);
 }
 
 .ei-panel,
 .ei-card {
-  background: var(--surface-elevated);
+  background: var(--bg-secondary);
   border: 1px solid var(--border);
   transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -75,8 +74,14 @@ body {
   .ei-panel-hover:hover,
   .ei-card-hover:hover {
     border-color: var(--border-hover);
-    box-shadow: 0 20px 44px -20px rgba(245, 158, 11, 0.18);
+    box-shadow: 0 18px 40px -20px rgba(255, 113, 56, 0.2);
   }
+}
+
+/* Subtle film grain overlay */
+.film-grain {
+  background-image: radial-gradient(rgba(244, 242, 234, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 
 ::-webkit-scrollbar {
@@ -88,7 +93,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(245, 242, 234, 0.2);
+  background: #24242B;
   border-radius: 3px;
 }
 
@@ -97,7 +102,7 @@ body {
 }
 
 ::selection {
-  background: rgba(245, 158, 11, 0.25);
+  background: rgba(255, 113, 56, 0.28);
   color: var(--ink);
 }
 

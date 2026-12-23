@@ -8,9 +8,8 @@ import { usePortfolioMode } from "~/components/providers/ModeProvider";
 import { cn } from "~/lib/cn";
 
 const LINKS = [
-  { label: "WORKS", href: "#works" },
   { label: "JOURNEY", href: "#journey" },
-  { label: "CREDENTIALS", href: "#certificate" },
+  { label: "WORKS", href: "#works" },
   { label: "CONTACT", href: "#contact" },
 ];
 
@@ -31,7 +30,7 @@ export function Navbar() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
         scrolled
-          ? "bg-[#0a0a0f]/85 backdrop-blur-md border-b border-[#f5f2ea]/10"
+          ? "bg-[#0B0B0F]/88 backdrop-blur-md border-b border-[#24242B]"
           : "bg-transparent"
       )}
     >
@@ -41,9 +40,9 @@ export function Navbar() {
       >
         <Link
           href="#hero"
-          className="font-mono text-sm font-bold tracking-[0.14em] text-[#f5f2ea] hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b] rounded"
+          className="font-mono text-sm font-bold tracking-[0.16em] text-[#F4F2EA] hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7138] rounded"
         >
-          SM<span className="text-[#f59e0b]">.</span>
+          SM<span className="text-[#FF7138]">.</span>
         </Link>
 
         <div className="flex items-center gap-5 md:gap-7">
@@ -53,7 +52,7 @@ export function Navbar() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="font-mono text-[11px] tracking-[0.18em] text-[#f5f2ea]/65 hover:text-[#f5f2ea] transition-colors"
+                  className="font-mono text-[11px] tracking-[0.2em] text-[#A4A4A9] hover:text-[#F4F2EA] transition-colors"
                 >
                   {item.label}
                 </a>
@@ -64,7 +63,7 @@ export function Navbar() {
           <div
             role="group"
             aria-label="Portfolio viewing mode"
-            className="inline-flex items-center rounded-full border border-[#f5f2ea]/15 bg-[#111118]/90 p-0.5"
+            className="inline-flex items-center rounded-full border border-[#24242B] bg-[#111116]/90 p-0.5"
           >
             <button
               type="button"
@@ -72,12 +71,12 @@ export function Navbar() {
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wider uppercase transition-all cursor-pointer",
                 mode === "immersive"
-                  ? "bg-[#f5f2ea] text-[#0a0a0f] font-semibold"
-                  : "text-[#f5f2ea]/60 hover:text-[#f5f2ea]"
+                  ? "bg-[#F4F2EA] text-[#0B0B0F] font-semibold"
+                  : "text-[#A4A4A9] hover:text-[#F4F2EA]"
               )}
             >
               <Sparkles size={11} />
-              <span className="hidden sm:inline">Editorial</span>
+              <span className="hidden sm:inline">Film</span>
             </button>
             <button
               type="button"
@@ -85,8 +84,8 @@ export function Navbar() {
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wider uppercase transition-all cursor-pointer",
                 mode === "recruiter"
-                  ? "bg-[#f59e0b] text-[#0a0a0f] font-semibold"
-                  : "text-[#f5f2ea]/60 hover:text-[#f5f2ea]"
+                  ? "bg-[#FF7138] text-[#0B0B0F] font-semibold"
+                  : "text-[#A4A4A9] hover:text-[#F4F2EA]"
               )}
             >
               <Briefcase size={11} />
@@ -97,7 +96,7 @@ export function Navbar() {
           <a
             href={personalInfo.resumeUrl}
             download="Satyam_Mishra_Resume.pdf"
-            className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.14em] uppercase text-[#f59e0b] hover:text-[#fb923c] transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.14em] uppercase text-[#FF7138] hover:text-[#F4F2EA] transition-colors"
           >
             <Download size={12} />
             Resume
@@ -108,7 +107,7 @@ export function Navbar() {
               type="button"
               onClick={() => setIsOpen((v) => !v)}
               aria-label="Toggle mobile menu"
-              className="md:hidden inline-flex items-center justify-center rounded-lg border border-[#f5f2ea]/15 p-2 text-[#f5f2ea]"
+              className="md:hidden inline-flex items-center justify-center rounded-lg border border-[#24242B] p-2 text-[#F4F2EA]"
             >
               {isOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
@@ -117,13 +116,13 @@ export function Navbar() {
       </nav>
 
       {isOpen && mode === "immersive" && (
-        <div className="md:hidden border-t border-[#f5f2ea]/10 bg-[#0a0a0f]/95 backdrop-blur-md px-5 py-4 space-y-3">
+        <div className="md:hidden border-t border-[#24242B] bg-[#0B0B0F]/95 backdrop-blur-md px-5 py-4 space-y-3">
           {LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={() => setIsOpen(false)}
-              className="block font-mono text-xs tracking-[0.18em] text-[#f5f2ea]/75 hover:text-[#f5f2ea] py-1"
+              className="block font-mono text-xs tracking-[0.2em] text-[#A4A4A9] hover:text-[#F4F2EA] py-1"
             >
               {item.label}
             </a>
@@ -132,7 +131,7 @@ export function Navbar() {
             href={personalInfo.resumeUrl}
             download="Satyam_Mishra_Resume.pdf"
             onClick={() => setIsOpen(false)}
-            className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.14em] uppercase text-[#f59e0b] pt-2"
+            className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.14em] uppercase text-[#FF7138] pt-2"
           >
             <Download size={13} />
             Download Resume (PDF)

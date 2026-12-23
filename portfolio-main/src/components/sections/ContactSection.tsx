@@ -37,28 +37,28 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="border-t border-[#f5f2ea]/10 bg-[#0a0a0f] py-24 md:py-32 px-5 md:px-10"
+      className="border-t border-[#24242B] bg-[#0B0B0F] py-24 md:py-32 px-5 md:px-10"
     >
       <div className="mx-auto max-w-7xl space-y-12">
         <div>
-          <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#f59e0b]">
-            Work With Me
+          <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#FF7138]">
+            Final Scene &middot; Contact
           </p>
-          <h2 className="mt-3 font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-0.03em] text-[#f5f2ea]">
-            Two ways in. Pick yours.
+          <h2 className="mt-3 font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-0.03em] text-[#F4F2EA]">
+            Let&apos;s build something meaningful.
           </h2>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-12 items-stretch">
-          {/* Left: For Recruiters + Photo 2 (uncropped, full head/hair/shoulders visible) */}
-          <div className="lg:col-span-5 rounded-2xl border border-[#f5f2ea]/12 bg-[#111118] p-6 sm:p-8 flex flex-col justify-between gap-6">
+          {/* Left: Professional Profile with Photo 2 */}
+          <div className="lg:col-span-5 rounded-2xl border border-[#24242B] bg-[#111116] p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-6">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#f59e0b]">
-                For Recruiters
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#FF7138]">
+                For Recruiters &amp; Collaborators
               </p>
 
               <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start gap-5">
-                <div className="w-32 sm:w-36 shrink-0 overflow-hidden rounded-xl border border-[#f5f2ea]/15 bg-[#0a0a0f]">
+                <div className="w-32 sm:w-36 shrink-0 overflow-hidden rounded-xl border border-[#24242B] bg-[#0B0B0F]">
                   <Image
                     src="/profile/recruiter-formal.webp"
                     alt="Satyam Mishra"
@@ -70,35 +70,35 @@ export function ContactSection() {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="font-display text-2xl font-bold text-[#f5f2ea]">
+                  <h3 className="font-display text-2xl font-bold text-[#F4F2EA]">
                     {personalInfo.name}
                   </h3>
-                  <p className="font-mono text-xs text-[#f59e0b]">
+                  <p className="font-mono text-xs text-[#FF7138]">
                     {personalInfo.title}
                   </p>
-                  <ul className="space-y-1.5 pt-2 text-xs sm:text-sm text-[#f5f2ea]/70">
-                    <li>&mdash; Open to full-time and internship roles</li>
-                    <li>&mdash; Full-stack, real-time, Android &amp; AI systems</li>
+                  <ul className="space-y-1.5 pt-2 text-xs sm:text-sm text-[#A4A4A9]">
+                    <li>&mdash; Open to full-time &amp; internship roles</li>
+                    <li>&mdash; Full-stack, AI, Android &amp; security systems</li>
                     <li>&mdash; Lead Developer, VenueVerse &middot; 2027 B.Tech CSE</li>
                   </ul>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4 border-t border-[#f5f2ea]/10 pt-5">
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#f5f2ea]/10 bg-[#0a0a0f] px-3.5 py-2.5">
+            <div className="space-y-4 border-t border-[#24242B] pt-5">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#24242B] bg-[#0B0B0F] px-3.5 py-2.5">
                 <a
                   href={`mailto:${personalInfo.email}`}
-                  className="inline-flex items-center gap-2 font-mono text-xs text-[#f5f2ea] hover:text-[#f59e0b] truncate"
+                  className="inline-flex items-center gap-2 font-mono text-xs text-[#F4F2EA] hover:text-[#FF7138] truncate"
                 >
-                  <Mail size={14} className="text-[#f59e0b] shrink-0" />
+                  <Mail size={14} className="text-[#FF7138] shrink-0" />
                   {personalInfo.email}
                 </a>
                 <button
                   type="button"
                   onClick={copyEmail}
                   aria-label="Copy email"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#f5f2ea]/15 px-2.5 py-1 font-mono text-[11px] text-[#f5f2ea]/70 hover:text-[#f5f2ea] cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#24242B] px-2.5 py-1 font-mono text-[11px] text-[#A4A4A9] hover:text-[#F4F2EA] cursor-pointer shrink-0"
                 >
                   {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                   {copied ? "Copied" : "Copy"}
@@ -109,7 +109,7 @@ export function ContactSection() {
                 <a
                   href={personalInfo.resumeUrl}
                   download="Satyam_Mishra_Resume.pdf"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#f5f2ea] px-5 py-2.5 text-xs font-semibold text-[#0a0a0f] hover:bg-[#f59e0b] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F4F2EA] px-5 py-2.5 text-xs font-semibold text-[#0B0B0F] hover:bg-[#FF7138] transition-colors"
                 >
                   <Download size={14} />
                   Download Resume
@@ -117,7 +117,7 @@ export function ContactSection() {
                 <button
                   type="button"
                   onClick={() => setResumeOpen(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#f5f2ea]/20 px-4 py-2.5 text-xs font-medium text-[#f5f2ea] hover:border-[#f59e0b] cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#24242B] px-4 py-2.5 text-xs font-medium text-[#F4F2EA] hover:border-[#FF7138] cursor-pointer"
                 >
                   <FileText size={14} />
                   Preview
@@ -125,17 +125,17 @@ export function ContactSection() {
                 <button
                   type="button"
                   onClick={() => setMode("recruiter")}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#f5f2ea]/20 px-4 py-2.5 text-xs font-medium text-[#f5f2ea] hover:border-[#f59e0b] cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#24242B] px-4 py-2.5 text-xs font-medium text-[#F4F2EA] hover:border-[#FF7138] cursor-pointer"
                 >
                   <Briefcase size={14} />
-                  Recruiter View
+                  Recruiter Mode
                 </button>
                 <a
                   href={githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f5f2ea]/20 text-[#f5f2ea]/75 hover:border-[#f59e0b] hover:text-[#f5f2ea]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#24242B] text-[#A4A4A9] hover:border-[#FF7138] hover:text-[#F4F2EA]"
                 >
                   <Github size={15} />
                 </a>
@@ -144,7 +144,7 @@ export function ContactSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f5f2ea]/20 text-[#f5f2ea]/75 hover:border-[#f59e0b] hover:text-[#f5f2ea]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#24242B] text-[#A4A4A9] hover:border-[#FF7138] hover:text-[#F4F2EA]"
                 >
                   <Linkedin size={15} />
                 </a>
@@ -153,13 +153,13 @@ export function ContactSection() {
           </div>
 
           {/* Right: Direct Inquiry Form (Resend API) */}
-          <div className="lg:col-span-7 rounded-2xl border border-[#f59e0b]/30 bg-[#111118] p-6 sm:p-8">
+          <div className="lg:col-span-7 rounded-2xl border border-[#FF7138]/30 bg-[#111116] p-6 sm:p-8">
             <div className="mb-5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#f59e0b]">
-                For Collaborators &amp; Teams
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#FF7138]">
+                Direct Inquiry
               </p>
-              <h3 className="mt-1.5 font-display text-2xl font-bold text-[#f5f2ea]">
-                Start a conversation &mdash; direct inquiry
+              <h3 className="mt-1.5 font-display text-2xl font-bold text-[#F4F2EA]">
+                Send a message
               </h3>
             </div>
             <ContactForm />
@@ -176,11 +176,11 @@ export function ContactSection() {
           onClick={() => setResumeOpen(false)}
         >
           <div
-            className="flex h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#f5f2ea]/15 bg-[#111118]"
+            className="flex h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#24242B] bg-[#111116]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#f5f2ea]/10 px-5 py-3">
-              <span className="font-mono text-xs text-[#f5f2ea]">
+            <div className="flex items-center justify-between border-b border-[#24242B] px-5 py-3">
+              <span className="font-mono text-xs text-[#F4F2EA]">
                 Satyam Mishra &mdash; Resume (PDF)
               </span>
               <div className="flex items-center gap-2">
@@ -188,7 +188,7 @@ export function ContactSection() {
                   href={personalInfo.resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-[#f5f2ea]/20 px-3 py-1 font-mono text-xs text-[#f5f2ea] hover:border-[#f59e0b]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#24242B] px-3 py-1 font-mono text-xs text-[#F4F2EA] hover:border-[#FF7138]"
                 >
                   <ExternalLink size={12} />
                   Open Tab
@@ -197,7 +197,7 @@ export function ContactSection() {
                   type="button"
                   onClick={() => setResumeOpen(false)}
                   aria-label="Close resume preview"
-                  className="rounded-lg border border-[#f5f2ea]/15 p-1.5 text-[#f5f2ea]/70 hover:text-[#f5f2ea] cursor-pointer"
+                  className="rounded-lg border border-[#24242B] p-1.5 text-[#A4A4A9] hover:text-[#F4F2EA] cursor-pointer"
                 >
                   <X size={16} />
                 </button>
