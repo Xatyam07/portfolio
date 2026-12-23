@@ -17,14 +17,14 @@ export function Experience() {
         <div className="relative space-y-6">
           {/* Vertical Timeline Line */}
           <div
-            className="absolute left-[15px] top-3 bottom-3 w-px bg-gradient-to-b from-[#00D9FF] via-[#8B5CF6] to-transparent"
+            className="absolute left-[15px] top-3 bottom-3 w-px bg-gradient-to-b from-[#f59e0b] via-[#fb923c]/50 to-transparent"
             aria-hidden="true"
           />
 
           {experiences.map((exp, index) => (
             <div key={`${exp.company}-${index}`} className="relative pl-12">
               {/* Organization Initial Node */}
-              <div className="absolute left-0 top-5 flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--ei-accent-primary)]/60 bg-[var(--ei-bg-secondary)] font-mono text-xs font-bold text-[var(--ei-accent-primary)] shadow-[0_0_16px_rgba(0,217,255,0.2)]">
+              <div className="absolute left-0 top-5 flex h-8 w-8 items-center justify-center rounded-xl border border-[#f59e0b]/50 bg-[#111118] font-mono text-xs font-bold text-[#f59e0b]">
                 {exp.company.slice(0, 2).toUpperCase()}
               </div>
 

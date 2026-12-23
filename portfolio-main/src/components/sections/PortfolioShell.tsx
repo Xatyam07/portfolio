@@ -2,8 +2,7 @@
 
 import { usePortfolioMode } from "~/components/providers/ModeProvider";
 import { Hero } from "~/components/sections/Hero";
-import { VenueVerseFlagship } from "~/components/sections/VenueVerseFlagship";
-import { EngineeringCommandCentre } from "~/components/sections/EngineeringCommandCentre";
+import { EditorialJourney } from "~/components/sections/EditorialJourney";
 import { Projects } from "~/components/sections/Projects";
 import { Experience } from "~/components/sections/Experience";
 import { Certificate } from "~/components/sections/Certificate";
@@ -29,8 +28,7 @@ export function PortfolioShell({
   return (
     <>
       <Hero />
-      <VenueVerseFlagship />
-      <EngineeringCommandCentre
+      <EditorialJourney
         githubProfile={githubProfile}
         githubRepos={githubRepos}
       />

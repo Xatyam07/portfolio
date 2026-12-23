@@ -2,18 +2,16 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, Download, Command, Sparkles, Briefcase } from "lucide-react";
+import { Menu, X, Download, Briefcase, Sparkles } from "lucide-react";
 import { personalInfo } from "~/data/personal";
 import { usePortfolioMode } from "~/components/providers/ModeProvider";
 import { cn } from "~/lib/cn";
 
 const LINKS = [
-  { label: "VenueVerse", href: "#venueverse" },
-  { label: "Command Centre", href: "#command-centre" },
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "Credentials", href: "#certificate" },
-  { label: "Contact", href: "#contact" },
+  { label: "WORKS", href: "#works" },
+  { label: "JOURNEY", href: "#journey" },
+  { label: "CREDENTIALS", href: "#certificate" },
+  { label: "CONTACT", href: "#contact" },
 ];
 
 export function Navbar() {
@@ -22,47 +20,40 @@ export function Navbar() {
   const { mode, setMode } = usePortfolioMode();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const openPalette = () => {
-    window.dispatchEvent(new CustomEvent("open-command-palette"));
-  };
-
   return (
-    <header className="fixed inset-x-3 top-3 z-50 mx-auto max-w-7xl">
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        scrolled
+          ? "bg-[#0a0a0f]/85 backdrop-blur-md border-b border-[#f5f2ea]/10"
+          : "bg-transparent"
+      )}
+    >
       <nav
         aria-label="Primary navigation"
-        className={cn(
-          "rounded-2xl px-4 py-2.5 md:px-5 transition-all duration-300",
-          scrolled
-            ? "ei-panel shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
-            : "bg-[#050811]/75 backdrop-blur-md border border-[var(--ei-border)]"
-        )}
+        className="mx-auto max-w-7xl px-5 md:px-10 py-4 flex items-center justify-between gap-4"
       >
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            href="#hero"
-            className="flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ei-cyan)] rounded-lg"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--ei-cyan)]/40 bg-[#0b1220] font-mono text-xs font-bold text-[#f8fafc]">
-              SM<span className="text-[var(--ei-cyan)]">.</span>
-            </span>
-            <span className="hidden sm:inline font-display text-sm font-semibold tracking-tight text-[#f8fafc]">
-              satyam<span className="text-[var(--ei-cyan)]">.site</span>
-            </span>
-          </Link>
+        <Link
+          href="#hero"
+          className="font-mono text-sm font-bold tracking-[0.14em] text-[#f5f2ea] hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b] rounded"
+        >
+          SM<span className="text-[#f59e0b]">.</span>
+        </Link>
 
+        <div className="flex items-center gap-5 md:gap-7">
           {mode === "immersive" && (
-            <div className="hidden xl:flex items-center gap-1">
+            <div className="hidden md:flex items-center gap-6">
               {LINKS.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className="px-2.5 py-1.5 text-xs font-medium text-[#94a3b8] hover:text-[#f8fafc] transition-colors rounded-lg"
+                  className="font-mono text-[11px] tracking-[0.18em] text-[#f5f2ea]/65 hover:text-[#f5f2ea] transition-colors"
                 >
                   {item.label}
                 </a>
@@ -70,98 +61,82 @@ export function Navbar() {
             </div>
           )}
 
-          <div className="flex items-center gap-2">
-            <div
-              role="group"
-              aria-label="Portfolio viewing mode"
-              className="inline-flex items-center rounded-xl border border-[var(--ei-border)] bg-[#050811]/90 p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => setMode("immersive")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-[11px] transition-all cursor-pointer",
-                  mode === "immersive"
-                    ? "bg-[var(--ei-cyan)] text-[#050811] font-semibold"
-                    : "text-[#94a3b8] hover:text-[#f8fafc]"
-                )}
-              >
-                <Sparkles size={12} />
-                <span className="hidden sm:inline">Immersive</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode("recruiter")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-[11px] transition-all cursor-pointer",
-                  mode === "recruiter"
-                    ? "bg-[var(--ei-cyan)] text-[#050811] font-semibold"
-                    : "text-[#94a3b8] hover:text-[#f8fafc]"
-                )}
-              >
-                <Briefcase size={12} />
-                <span className="hidden sm:inline">Recruiter</span>
-              </button>
-            </div>
-
+          <div
+            role="group"
+            aria-label="Portfolio viewing mode"
+            className="inline-flex items-center rounded-full border border-[#f5f2ea]/15 bg-[#111118]/90 p-0.5"
+          >
             <button
               type="button"
-              onClick={openPalette}
-              aria-label="Open command palette"
-              className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-[var(--ei-border)] bg-[#0b1220] px-2.5 py-1.5 font-mono text-[11px] text-[#94a3b8] hover:border-[var(--ei-cyan)]/50 hover:text-[#f8fafc] transition-colors cursor-pointer"
+              onClick={() => setMode("immersive")}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wider uppercase transition-all cursor-pointer",
+                mode === "immersive"
+                  ? "bg-[#f5f2ea] text-[#0a0a0f] font-semibold"
+                  : "text-[#f5f2ea]/60 hover:text-[#f5f2ea]"
+              )}
             >
-              <Command size={12} />
-              <span>K</span>
+              <Sparkles size={11} />
+              <span className="hidden sm:inline">Editorial</span>
             </button>
-
-            <a
-              href={personalInfo.resumeUrl}
-              download="Satyam_Mishra_Resume.pdf"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-[var(--ei-cyan)]/40 bg-[var(--ei-cyan)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--ei-cyan)] hover:bg-[var(--ei-cyan)] hover:text-[#050811] transition-colors"
-            >
-              <Download size={13} />
-              Resume
-            </a>
-
             <button
               type="button"
-              onClick={() => setIsOpen(!isOpen)}
-              className="xl:hidden inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--ei-border)] text-[#94a3b8] hover:text-[#f8fafc] cursor-pointer"
-              aria-label={isOpen ? "Close menu" : "Open menu"}
-              aria-expanded={isOpen}
+              onClick={() => setMode("recruiter")}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wider uppercase transition-all cursor-pointer",
+                mode === "recruiter"
+                  ? "bg-[#f59e0b] text-[#0a0a0f] font-semibold"
+                  : "text-[#f5f2ea]/60 hover:text-[#f5f2ea]"
+              )}
             >
-              {isOpen ? <X size={18} /> : <Menu size={18} />}
+              <Briefcase size={11} />
+              <span className="hidden sm:inline">Recruiter</span>
             </button>
           </div>
+
+          <a
+            href={personalInfo.resumeUrl}
+            download="Satyam_Mishra_Resume.pdf"
+            className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.14em] uppercase text-[#f59e0b] hover:text-[#fb923c] transition-colors"
+          >
+            <Download size={12} />
+            Resume
+          </a>
+
+          {mode === "immersive" && (
+            <button
+              type="button"
+              onClick={() => setIsOpen((v) => !v)}
+              aria-label="Toggle mobile menu"
+              className="md:hidden inline-flex items-center justify-center rounded-lg border border-[#f5f2ea]/15 p-2 text-[#f5f2ea]"
+            >
+              {isOpen ? <X size={16} /> : <Menu size={16} />}
+            </button>
+          )}
         </div>
       </nav>
 
-      {isOpen && (
-        <div className="xl:hidden mt-2 rounded-2xl ei-panel p-4 shadow-2xl">
-          <div className="flex flex-col gap-1">
-            {mode === "immersive" &&
-              LINKS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  className="px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#94a3b8] hover:text-[#f8fafc] hover:bg-white/5"
-                >
-                  {item.label}
-                </a>
-              ))}
-            <div className="mt-2 pt-2 border-t border-[var(--ei-border)] flex flex-col gap-2">
-              <a
-                href={personalInfo.resumeUrl}
-                download="Satyam_Mishra_Resume.pdf"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-xl bg-[var(--ei-cyan)] px-4 py-2.5 text-sm font-semibold text-[#050811]"
-              >
-                <Download size={15} />
-                Download Resume
-              </a>
-            </div>
-          </div>
+      {isOpen && mode === "immersive" && (
+        <div className="md:hidden border-t border-[#f5f2ea]/10 bg-[#0a0a0f]/95 backdrop-blur-md px-5 py-4 space-y-3">
+          {LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setIsOpen(false)}
+              className="block font-mono text-xs tracking-[0.18em] text-[#f5f2ea]/75 hover:text-[#f5f2ea] py-1"
+            >
+              {item.label}
+            </a>
+          ))}
+          <a
+            href={personalInfo.resumeUrl}
+            download="Satyam_Mishra_Resume.pdf"
+            onClick={() => setIsOpen(false)}
+            className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.14em] uppercase text-[#f59e0b] pt-2"
+          >
+            <Download size={13} />
+            Download Resume (PDF)
+          </a>
         </div>
       )}
     </header>

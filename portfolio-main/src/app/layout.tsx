@@ -104,7 +104,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${lora.variable} antialiased bg-[#050811] text-[#f8fafc]`}
+        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${lora.variable} antialiased bg-[#0a0a0f] text-[#f5f2ea]`}
       >
         <script
           type="application/ld+json"
