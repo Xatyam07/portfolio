@@ -23,7 +23,7 @@ export function ScrollProgress() {
       aria-hidden="true"
     >
       <div
-        className="h-full bg-[var(--accent)] transition-[width] duration-75"
+        className="h-full bg-[var(--ei-cyan)] transition-[width] duration-75"
         style={{ width: `${progress}%` }}
       />
     </div>

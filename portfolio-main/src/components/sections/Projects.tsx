@@ -2,14 +2,16 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Github, Layers } from "lucide-react";
+import { ExternalLink, Github, Globe, Download, ArrowUpRight, Smartphone } from "lucide-react";
 import { projects } from "~/data/projects";
 import type { Project } from "~/types/data";
 import { ProjectCaseStudyModal } from "~/components/ui/ProjectCaseStudyModal";
 import { AnimatedCounter } from "~/components/ui/AnimatedCounter";
 
+const FILTERS = ["All Projects", "Full Stack", "AI/ML", "Android", "Cybersecurity"] as const;
+
 export function Projects() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeFilter, setActiveFilter] = useState<string>("All Projects");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   useEffect(() => {
@@ -22,188 +24,190 @@ export function Projects() {
     return () => window.removeEventListener("open-project-case-study", handler);
   }, []);
 
-  const activeProject = projects[activeIndex] ?? projects[0];
+  const filtered =
+    activeFilter === "All Projects"
+      ? projects
+      : projects.filter((p) => p.categories?.includes(activeFilter));
 
   return (
-    <section id="works" className="relative bg-[#0a0a0f] border-t border-[#f5f2ea]/10">
-      {/* Split Curtain Header */}
-      <div className="relative flex items-center justify-center py-20 md:py-28 px-6 overflow-hidden">
-        <div
-          className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#ff5500]/70"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 flex items-center gap-4 sm:gap-8 font-sans text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight uppercase">
-          <span className="text-[#f5f2ea]">SELECTED</span>
-          <span className="text-[#f5f2ea]/45">WORKS</span>
-        </div>
-      </div>
-
-      {/* Main Split Showcase */}
-      <div className="mx-auto max-w-7xl px-6 pb-24 md:px-12">
-        <div className="grid gap-12 lg:grid-cols-12 items-start">
-          {/* Left Sticky Preview Card */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
-            <h2 className="font-sans text-3xl sm:text-4xl font-bold tracking-tight uppercase text-[#f5f2ea]">
-              SELECTED WORKS
+    <section
+      id="projects"
+      className="py-20 md:py-28 px-4 md:px-6 border-t border-[var(--ei-border)]"
+    >
+      <div className="mx-auto max-w-7xl space-y-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <span className="font-mono text-xs uppercase tracking-widest text-[var(--ei-cyan)]">
+              Shipped Systems
+            </span>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#f8fafc]">
+              Production Projects &amp; Case Studies
             </h2>
-
-            <div className="relative aspect-[4/4.2] w-full overflow-hidden rounded-3xl border border-[#f5f2ea]/10 bg-[#0d111a] shadow-2xl">
-              {activeProject?.image && (
-                <Image
-                  src={activeProject.image}
-                  alt={activeProject.title}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover object-top transition-all duration-500"
-                />
-              )}
-              <div
-                className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/20 to-transparent"
-                aria-hidden="true"
-              />
-              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-2">
-                <div>
-                  <p className="font-mono text-xs text-[#ff5500]">
-                    Platform 0{activeIndex + 1} &middot; {activeProject?.title}
-                  </p>
-                  <p className="text-xs text-[#f5f2ea]/75 mt-0.5 line-clamp-1">
-                    {activeProject?.subtitle}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(activeProject)}
-                  className="rounded-full border border-[#f5f2ea]/25 bg-[#0a0a0f]/80 px-3 py-1.5 font-mono text-[11px] text-[#f5f2ea] hover:border-[#ff5500] hover:text-[#ff5500] transition-colors cursor-pointer shrink-0"
-                >
-                  Case Study
-                </button>
-              </div>
-            </div>
           </div>
 
-          {/* Right Scrolling Project Cards */}
-          <div className="lg:col-span-7 space-y-8">
-            {projects.map((project, idx) => {
-              const isActive = idx === activeIndex;
-              const liveHref = project.liveUrl ?? project.websiteUrl;
-              const displayHost = liveHref
-                ? liveHref.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
-                : null;
-
-              return (
-                <article
-                  key={project.id}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onFocus={() => setActiveIndex(idx)}
-                  className={`rounded-2xl border p-6 sm:p-8 transition-all duration-300 ${
-                    isActive
-                      ? "border-[#ff5500]/50 bg-[#0f0f16]"
-                      : "border-[#f5f2ea]/10 bg-[#0d0d14] hover:border-[#f5f2ea]/25"
+          <div
+            role="tablist"
+            aria-label="Filter projects"
+            className="flex flex-wrap gap-2"
+          >
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === f}
+                onClick={() => setActiveFilter(f)}
+                className={`rounded-xl px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${activeFilter === f
+                  ? "bg-[var(--ei-cyan)] text-[#050811] font-semibold"
+                  : "border border-[var(--ei-border)] bg-[#0b1220] text-[#94a3b8] hover:text-[#f8fafc]"
                   }`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#f5f2ea]/[0.06] text-[#ff5500]">
-                        <Layers size={14} />
-                      </span>
-                      <span className="font-mono text-2xl font-bold text-[#ff5500]">
-                        0{idx + 1}
-                      </span>
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          {filtered.map((project) => (
+            <article
+              key={project.id}
+              className="ei-panel ei-panel-hover rounded-2xl overflow-hidden flex flex-col justify-between"
+            >
+              <div>
+                <div className="relative h-56 sm:h-64 w-full overflow-hidden border-b border-[var(--ei-border)] bg-[#050811]">
+                  {project.deviceFrame ? (
+                    <div className="flex h-full w-full items-center justify-center p-4 bg-gradient-to-br from-[#0b1220] to-[#050811]">
+                      <div className="relative h-full w-full max-w-md overflow-hidden rounded-xl border-2 border-slate-700/80 shadow-xl">
+                        <div className="flex items-center gap-1.5 border-b border-slate-800 bg-slate-900 px-3 py-1">
+                          <Smartphone size={11} className="text-[var(--ei-cyan)]" />
+                          <span className="font-mono text-[10px] text-slate-300">
+                            GuardianX &middot; Android Parent &amp; Child Suite
+                          </span>
+                        </div>
+                        <div className="relative h-[calc(100%-24px)] w-full">
+                          <Image
+                            src={project.image}
+                            alt={`${project.title} preview`}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            className="object-cover object-top"
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <span className="font-mono text-xs text-[#f5f2ea]/45">
-                      {project.category ?? "Production"}
+                  ) : (
+                    <Image
+                      src={project.image}
+                      alt={`${project.title} screenshot`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover object-top"
+                    />
+                  )}
+                  {project.category && (
+                    <span className="absolute top-3 left-3 rounded-full border border-[var(--ei-cyan)]/40 bg-[#050811]/85 px-3 py-0.5 font-mono text-[10px] text-[var(--ei-cyan)] backdrop-blur-md">
+                      {project.category}
                     </span>
-                  </div>
+                  )}
+                </div>
 
-                  <h3 className="mt-5 font-sans text-2xl sm:text-3xl font-bold text-[#f5f2ea]">
-                    {project.title}
-                  </h3>
-
-                  {project.id === "venueverse" && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <div className="p-6 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display text-xl font-bold text-[#f8fafc]">
+                      {project.title}
+                    </h3>
+                    {project.id === "venueverse" && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-400">
                         <AnimatedCounter target={200} suffix="+" /> Platform Users
                       </span>
-                      <span className="rounded-full border border-[#ff5500]/40 bg-[#ff5500]/10 px-2.5 py-1 font-mono text-[10px] text-[#ff5500]">
-                        Founder &amp; Lead Developer
-                      </span>
-                      <span className="rounded-full border border-[#f5f2ea]/15 px-2.5 py-1 font-mono text-[10px] text-[#f5f2ea]/75">
-                        Built Beyond the Classroom
-                      </span>
-                    </div>
+                    )}
+                  </div>
+
+                  {project.subtitle && (
+                    <p className="font-mono text-xs text-[var(--ei-cyan)]">
+                      {project.subtitle}
+                    </p>
                   )}
 
-                  <p className="mt-3 text-sm leading-relaxed text-[#f5f2ea]/70">
+                  <p className="text-sm leading-relaxed text-[#94a3b8]">
                     {project.description}
                   </p>
 
-                  {/* Tech Pills separated by em-dash like reference */}
-                  <div className="mt-5 flex flex-wrap items-center gap-2">
-                    {project.techStack.slice(0, 7).map((tech, tIdx) => (
-                      <span key={tech} className="inline-flex items-center gap-2">
-                        <span className="rounded-full border border-[#f5f2ea]/15 px-3 py-1 font-mono text-[11px] text-[#f5f2ea]/80">
-                          {tech}
-                        </span>
-                        {tIdx < Math.min(project.techStack.length, 7) - 1 && (
-                          <span className="text-[#f5f2ea]/20">&mdash;</span>
-                        )}
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {project.techStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-lg border border-[var(--ei-border)] bg-[#050811]/70 px-2.5 py-1 font-mono text-[11px] text-[#94a3b8]"
+                      >
+                        {tech}
                       </span>
                     ))}
                   </div>
+                </div>
+              </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#f5f2ea]/10 pt-4">
-                    <div className="flex flex-wrap items-center gap-4">
-                      {liveHref && displayHost && (
-                        <a
-                          href={liveHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs text-[#ff5500] hover:underline"
-                        >
-                          {displayHost}
-                          <ArrowUpRight size={13} />
-                        </a>
-                      )}
-                      {project.downloadUrl && (
-                        <a
-                          href={project.downloadUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs text-[#f5f2ea]/80 hover:text-[#ff5500]"
-                        >
-                          Download App
-                          <ArrowUpRight size={13} />
-                        </a>
-                      )}
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs text-[#f5f2ea]/65 hover:text-[#f5f2ea]"
-                        >
-                          <Github size={13} />
-                          Source
-                        </a>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveIndex(idx);
-                        setSelectedProject(project);
-                      }}
-                      className="font-mono text-xs text-[#f5f2ea]/50 hover:text-[#ff5500] transition-colors cursor-pointer"
+              <div className="px-6 pb-6 pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ei-border)]">
+                <div className="flex flex-wrap gap-2.5">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ei-cyan)] px-3.5 py-2 text-xs font-semibold text-[#050811] hover:opacity-90"
                     >
-                      Tap to inspect
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                      <ExternalLink size={13} />
+                      Live Demo
+                    </a>
+                  )}
+                  {project.websiteUrl && (
+                    <a
+                      href={project.websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ei-cyan)] px-3.5 py-2 text-xs font-semibold text-[#050811] hover:opacity-90"
+                    >
+                      <Globe size={13} />
+                      Visit Website
+                    </a>
+                  )}
+                  {project.downloadUrl && (
+                    <a
+                      href={project.downloadUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ei-cyan)]/40 bg-[var(--ei-cyan)]/10 px-3.5 py-2 text-xs font-semibold text-[var(--ei-cyan)] hover:bg-[var(--ei-cyan)]/20"
+                    >
+                      <Download size={13} />
+                      {project.downloadLabel ?? "Download App"}
+                    </a>
+                  )}
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ei-border)] bg-[#050811] px-3 py-2 text-xs font-medium text-[#94a3b8] hover:text-[#f8fafc]"
+                    >
+                      <Github size={13} />
+                      GitHub
+                    </a>
+                  )}
+                </div>
+
+                {project.caseStudy && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(project)}
+                    className="inline-flex items-center gap-1 font-mono text-xs text-[var(--ei-cyan)] hover:underline cursor-pointer"
+                  >
+                    Case Study
+                    <ArrowUpRight size={13} />
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       </div>
 
