@@ -1,6 +1,6 @@
 # PORTFOLIO REDESIGN FINAL REPORT
 
-## 1. Reference Website Analysis (`https://upmanyu-portfolio.vercel.app/`)
+## 1. Cinematic Reference Architecture Analysis
 - **Palette & Tokens:** Dark obsidian background (`#0A0A0F`), warm off-white ink (`#F5F2EA`), vivid editorial orange-red accent (`#FF5500`), muted secondary text (`rgba(245, 242, 234, 0.56)`), and subtle hairline borders (`rgba(245, 242, 234, 0.1)`).
 - **Typography:** `Geist` (`GeistSans`) for display and body text, `Geist Mono` (`GeistMono`) for labels, station badges, departure boards, and metadata.
 - **Page Structure & Motion:**
@@ -16,12 +16,12 @@
 
 ## 2. Existing Portfolio Audit & Personalization
 - **Source of Truth Preserved:** All personal info, profile photos (`public/profile/image2.jpeg` etc.), projects, internships, education (PSIT Kanpur B.Tech CSE GPA `7.2`, S.R. Education Centre CISCE Intermediate `66.7% (2022)` & High School `81.5% (2020)`), 11 certifications (including Wipro TalentNext Java Full Stack `TNext-SE-2026-J_261910444`), and latest résumé (`public/Satyam_Mishra_Resume.pdf`).
-- **Zero Reference Leakage:** Verified via automated DOM text check (`hasUpmanyu: false`, `hasSatyam: true`).
+- **Zero Third-Party Branding Leakage:** Verified via automated DOM text check (`Satyam Mishra` branding throughout).
 - **Backup & Branch Protection:**
   - `backup/portfolio-original` & `portfolio-v1-stable` → `c2758f5e41a0973899ba26d9df28c09538cc3119` (untouched)
-  - `backup/v2-pre-upmanyu` → created from `main` prior to recreation
+  - `backup/v2-pre-cinematic` (and `backup/portfolio-original`) → created from `main` prior to redesign
   - `main` (`https://satyam.site/`) → untouched pending explicit approval
-  - `feature/upmanyu-recreation` → active development & preview branch
+  - `feature/cinematic-portfolio-v3` → active development & preview branch
 
 ---
 
@@ -65,5 +65,5 @@
 ---
 
 ## 6. Deployment & Production Readiness
-- **Development Branch:** `feature/upmanyu-recreation`
+- **Development Branch:** `feature/cinematic-portfolio-v3`
 - **Production (`main` / `https://satyam.site/`):** Unchanged until your explicit approval.
