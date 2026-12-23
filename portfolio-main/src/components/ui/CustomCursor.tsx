@@ -22,6 +22,19 @@ export function CustomCursor() {
     let ry = my;
     let raf = 0;
 
+    const tick = () => {
+      rx += (mx - rx) * 0.22;
+      ry += (my - ry) * 0.22;
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      }
+      if (Math.abs(mx - rx) > 0.35 || Math.abs(my - ry) > 0.35) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+      }
+    };
+
     const onMove = (e: MouseEvent) => {
       mx = e.clientX;
       my = e.clientY;
@@ -30,30 +43,16 @@ export function CustomCursor() {
       }
       const target = e.target as HTMLElement | null;
       const cursorAttr = target?.closest("[data-cursor]")?.getAttribute("data-cursor");
-      if (cursorAttr) {
-        setLabel(cursorAttr);
-      } else if (target?.closest("a, button")) {
-        setLabel("OPEN");
-      } else {
-        setLabel("");
-      }
-    };
-
-    const tick = () => {
-      rx += (mx - rx) * 0.16;
-      ry += (my - ry) * 0.16;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-      }
-      raf = requestAnimationFrame(tick);
+      const nextLabel = cursorAttr || (target?.closest("a, button") ? "OPEN" : "");
+      setLabel((prev) => (prev === nextLabel ? prev : nextLabel));
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
-    raf = requestAnimationFrame(tick);
     return () => {
       clearTimeout(enableTimer);
       window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
     };
   }, []);
 
