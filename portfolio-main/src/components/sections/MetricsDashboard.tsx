@@ -22,7 +22,7 @@ export function MetricsDashboard() {
     {
       label: "Certifications",
       value: String(certificates.length),
-      detail: "Wipro, Oracle, HackerRank & more",
+      detail: "Wipro, Oracle, Infosys & more",
       icon: Award,
       accent: "text-[#10B981]",
     },

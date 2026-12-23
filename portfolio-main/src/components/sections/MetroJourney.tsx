@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { ArrowDownRight } from "lucide-react";
 import { AnimatedCounter } from "~/components/ui/AnimatedCounter";
+import { certificates } from "~/data/certificates";
+import { projects } from "~/data/projects";
 
 const STATIONS = [
   { id: "01", code: "L1-01", name: "About Me" },
@@ -279,7 +281,7 @@ export function MetroJourney() {
             </div>
             <div className="border-t border-[#24242B] pt-4">
               <p className="font-display text-4xl sm:text-5xl font-bold text-[#F4F2EA]">
-                <AnimatedCounter target={6} />
+                <AnimatedCounter target={projects.length} />
               </p>
               <p className="mt-2 font-mono text-xs text-[#A4A4A9]">
                 Shipped Projects
@@ -287,7 +289,7 @@ export function MetroJourney() {
             </div>
             <div className="border-t border-[#24242B] pt-4">
               <p className="font-display text-4xl sm:text-5xl font-bold text-[#F4F2EA]">
-                <AnimatedCounter target={11} />
+                <AnimatedCounter target={certificates.length} />
               </p>
               <p className="mt-2 font-mono text-xs text-[#A4A4A9]">
                 Verified Certifications
