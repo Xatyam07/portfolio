@@ -6,6 +6,7 @@ import { projects } from "~/data/projects";
 import { certificates } from "~/data/certificates";
 import { experiences } from "~/data/experience";
 import type { GitHubProfile } from "~/lib/github";
+import { AnimatedCounter } from "~/components/ui/AnimatedCounter";
 
 interface EngineeringDeskProps {
   githubProfile: GitHubProfile;
@@ -181,35 +182,35 @@ export function EngineeringDesk({ githubProfile }: EngineeringDeskProps) {
           <div className="lg:col-span-5 rounded-2xl border border-[#f5f2ea]/10 bg-[#0d0d14] overflow-hidden flex flex-col justify-between">
             <div className="grid grid-cols-2">
               <div className="border-b border-r border-[#f5f2ea]/10 p-5">
+                <p className="font-sans text-2xl sm:text-3xl font-bold text-[#ff5500]">
+                  <AnimatedCounter target={200} suffix="+" />
+                </p>
+                <p className="mt-1.5 text-xs text-[#f5f2ea]/55">
+                  VenueVerse registered users (owners &amp; customers, free)
+                </p>
+              </div>
+              <div className="border-b border-[#f5f2ea]/10 p-5">
                 <p className="font-sans text-2xl sm:text-3xl font-bold text-[#f5f2ea]">
-                  300+
+                  <AnimatedCounter target={300} suffix="+" />
                 </p>
                 <p className="mt-1.5 text-xs text-[#f5f2ea]/55">
                   DSA problems solved across LeetCode &amp; GFG
                 </p>
               </div>
-              <div className="border-b border-[#f5f2ea]/10 p-5">
-                <p className="font-sans text-2xl sm:text-3xl font-bold text-[#f5f2ea]">
-                  {projects.length}
-                </p>
-                <p className="mt-1.5 text-xs text-[#f5f2ea]/55">
-                  Shipped platforms across Web, AI/ML &amp; Android
-                </p>
-              </div>
               <div className="border-b border-r border-[#f5f2ea]/10 p-5">
                 <p className="font-sans text-2xl sm:text-3xl font-bold text-[#f5f2ea]">
-                  {certificates.length} / {experiences.length}
+                  {projects.length} / {certificates.length}
                 </p>
                 <p className="mt-1.5 text-xs text-[#f5f2ea]/55">
-                  Verified certifications &amp; engineering roles
+                  Shipped platforms &amp; verified certifications
                 </p>
               </div>
               <div className="border-b border-[#f5f2ea]/10 p-5">
                 <p className="font-sans text-2xl sm:text-3xl font-bold text-[#f5f2ea]">
-                  {githubProfile.public_repos}
+                  {experiences.length} / {githubProfile.public_repos}
                 </p>
                 <p className="mt-1.5 text-xs text-[#f5f2ea]/55">
-                  Public repositories on github.com/Xatyam07
+                  Engineering roles &amp; public GitHub repos
                 </p>
               </div>
             </div>

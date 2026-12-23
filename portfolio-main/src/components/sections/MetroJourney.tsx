@@ -6,13 +6,14 @@ import Image from "next/image";
 import { projects } from "~/data/projects";
 import { certificates } from "~/data/certificates";
 import { experiences } from "~/data/experience";
+import { AnimatedCounter } from "~/components/ui/AnimatedCounter";
 
 const DEPARTURE_ROWS = [
-  { service: "VENUEVERSE", callingAt: "End-to-end Next.js + FastAPI + PostgreSQL" },
+  { service: "VENUEVERSE", callingAt: "Live in Production · 200+ registered users (free)" },
+  { service: "FOUNDER ROLE", callingAt: "Founder & Lead Developer · Multi-role SaaS" },
   { service: "GUARDIANX", callingAt: "Native Kotlin + Compose + WebRTC + WebSockets" },
   { service: "CYBERTHREAT", callingAt: "Multimodal NLP + OpenCV + FastAPI security" },
-  { service: "DSA & JAVA", callingAt: "300+ LeetCode/GFG · Wipro TalentNext certified" },
-  { service: "SHIPPING", callingAt: "9 internships & roles · PSIT Kanpur 2027 grad" },
+  { service: "BEYOND CLASS", callingAt: "300+ DSA · Wipro Java Full Stack · 9 roles" },
 ];
 
 export function MetroJourney() {
@@ -51,12 +52,12 @@ export function MetroJourney() {
   }, [certVaultOpen, activeCertIdx]);
 
   const metrics = [
-    { label: "DSA PROBLEMS", value: "300+", detail: "LeetCode & GeeksforGeeks" },
-    { label: "SHIPPED PROJECTS", value: String(projects.length), detail: "Web, AI/ML & Android" },
-    { label: "CERTIFICATIONS", value: String(certificates.length), detail: "Wipro, Oracle, HackerRank" },
-    { label: "EXPERIENCE ROLES", value: String(experiences.length), detail: "Full Stack, Security & Data" },
-    { label: "GITHUB REPOS", value: "8", detail: "github.com/Xatyam07" },
-    { label: "GRADUATING", value: "2027", detail: "B.Tech CSE, PSIT Kanpur" },
+    { label: "PLATFORM USERS", value: "200+", target: 200, detail: "VenueVerse owners & customers (free)" },
+    { label: "DSA PROBLEMS", value: "300+", target: 300, detail: "LeetCode & GeeksforGeeks" },
+    { label: "SHIPPED PRODUCTS", value: String(projects.length), target: projects.length, detail: "Live Web, AI/ML & Android" },
+    { label: "CERTIFICATIONS", value: String(certificates.length), target: certificates.length, detail: "Wipro, Oracle, HackerRank" },
+    { label: "EXPERIENCE ROLES", value: String(experiences.length), target: experiences.length, detail: "Founder, Full Stack & Security" },
+    { label: "GRADUATING", value: "2027", target: null, detail: "Built Beyond the Classroom" },
   ];
 
   // Horizontal translation for desktop (5 stations -> -400vw or -78%)
@@ -104,14 +105,14 @@ export function MetroJourney() {
               </span>
 
               <h2 className="font-sans text-4xl sm:text-5xl font-bold tracking-tight text-[#f5f2ea] leading-[1.02]">
-                Shaping software that feels alive
+                Built beyond the classroom
               </h2>
 
               <p className="text-sm sm:text-base leading-relaxed text-[#f5f2ea]/70">
-                Computer Science &amp; Engineering undergraduate at PSIT Kanpur
-                who has led the architecture and launch of production platforms
-                including VenueVerse, CyberThreatAI, GuardianX, and HomeSphere
-                AI.
+                Engineered for the real world. Built with industry-focused
+                practices. Founder &amp; Lead Developer of VenueVerse (200+
+                registered users), shipping real-world web, AI, and Android
+                products to production.
               </p>
 
               <ul className="space-y-2 font-mono text-xs text-[#f5f2ea]/80">
@@ -234,7 +235,14 @@ export function MetroJourney() {
                       {m.label}
                     </p>
                     <p className="mt-2 font-sans text-3xl sm:text-4xl font-bold text-[#f5f2ea]">
-                      {m.value}
+                      {m.target !== null ? (
+                        <AnimatedCounter
+                          target={m.target}
+                          suffix={m.value.endsWith("+") ? "+" : ""}
+                        />
+                      ) : (
+                        m.value
+                      )}
                     </p>
                     <p className="mt-1.5 text-[11px] text-[#f5f2ea]/55 leading-snug">
                       {m.detail}

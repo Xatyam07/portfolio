@@ -4,11 +4,11 @@ export const projects: Project[] = [
   {
     id: "venueverse",
     title: "VenueVerse",
-    subtitle: "AI-Powered Venue Discovery and Booking Platform",
-    category: "Full Stack",
+    subtitle: "Founder & Lead Developer · AI-Powered Venue Discovery & Booking Platform (200+ Users)",
+    category: "Live in Production · Real-World Product",
     categories: ["Full Stack", "AI/ML"],
     description:
-      "AI-powered venue discovery, comparison, and booking platform connecting customers with event venues, banquet halls, hotels, and conference spaces while equipping venue owners and administrators with dedicated management and analytics dashboards.",
+      "Live production AI-powered venue discovery and booking platform serving 200+ registered users (venue & hotel owners and customers, currently free access). Built end-to-end with multi-role Customer, Venue Owner, and Admin dashboards, AI-powered recommendations, Firebase & JWT auth, PostgreSQL, and Cloudinary.",
     techStack: [
       "Next.js",
       "React",
@@ -50,9 +50,9 @@ export const projects: Project[] = [
     ],
     caseStudy: {
       problem:
-        "Discovering, comparing, and booking event venues across fragmented listings is time-consuming for customers, while venue owners lack unified tools to manage availability, media, and booking inquiries.",
+        "Event customers struggle to discover and compare venues across fragmented listings, while venue and hotel owners lack a unified multi-role platform to manage listings, availability, media, and booking inquiries.",
       solution:
-        "Engineered an end-to-end full-stack marketplace with Next.js, FastAPI/Node.js REST APIs, Firebase Authentication, Cloudinary media pipelines, PostgreSQL persistence, and AI-powered venue recommendations.",
+        "As Founder & Lead Developer, I engineered VenueVerse end-to-end as a real-world production product—combining Next.js multi-role dashboards (Customer, Venue Owner, Admin), FastAPI/Node.js REST APIs, Firebase & JWT authentication, PostgreSQL persistence, Cloudinary media delivery, and AI-powered recommendations, currently providing free access to 200+ registered users.",
       architecture: [
         {
           id: "vv-fe",
@@ -102,8 +102,8 @@ export const projects: Project[] = [
       ],
       infrastructure: ["Vercel (Frontend)", "Render (Backend API)", "PostgreSQL", "Firebase Auth", "Cloudinary"],
       outcomes: [
-        "Deployed end-to-end to production at https://www.venueverse.sbs/",
-        "Owned the complete SDLC across architecture, development, testing, and deployment",
+        "Live in production at https://www.venueverse.sbs/ with 200+ registered users (venue & hotel owners and customers, free access)",
+        "Built beyond the classroom: owned the complete SDLC across product architecture, multi-role engineering, testing, and cloud deployment",
       ],
     },
   },

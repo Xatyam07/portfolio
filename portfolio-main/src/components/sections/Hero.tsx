@@ -146,9 +146,9 @@ export function Hero({ profileImage = "/profile/image2.jpeg" }: HeroProps) {
             </h1>
 
             <p className="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-[#f5f2ea]/75">
-              Full Stack Developer who ships real-time platforms and AI
-              products. Move your cursor to peek through the blinds &mdash;
-              scroll to open them.
+              Engineered for the real world. Built with industry-focused
+              practices. Founder &amp; Lead Developer of VenueVerse (200+
+              users) &mdash; move your cursor to peek through the blinds.
             </p>
           </div>
 
@@ -207,12 +207,12 @@ export function Hero({ profileImage = "/profile/image2.jpeg" }: HeroProps) {
             {/* Bottom-right statement */}
             <div className="md:col-span-5 md:text-right">
               <p className="font-sans text-xl sm:text-2xl font-bold text-[#f5f2ea]">
-                Production apps, shipped end to end.
+                Engineered for the real world.
               </p>
               <p className="mt-2 ml-auto max-w-sm text-xs sm:text-sm leading-relaxed text-[#f5f2ea]/70">
-                From PostgreSQL schemas and FastAPI backends to Kotlin Android
-                apps and Next.js interfaces &mdash; I design, build, test, and
-                deploy for real users.
+                Built with industry-focused practices. From VenueVerse (200+
+                registered users) to real-time Kotlin Android &amp; AI systems
+                &mdash; built beyond the classroom and shipped to production.
               </p>
             </div>
           </div>

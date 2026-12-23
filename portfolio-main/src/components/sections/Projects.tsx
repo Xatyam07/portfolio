@@ -6,6 +6,7 @@ import { ArrowUpRight, Github, Layers } from "lucide-react";
 import { projects } from "~/data/projects";
 import type { Project } from "~/types/data";
 import { ProjectCaseStudyModal } from "~/components/ui/ProjectCaseStudyModal";
+import { AnimatedCounter } from "~/components/ui/AnimatedCounter";
 
 export function Projects() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -117,6 +118,21 @@ export function Projects() {
                   <h3 className="mt-5 font-sans text-2xl sm:text-3xl font-bold text-[#f5f2ea]">
                     {project.title}
                   </h3>
+
+                  {project.id === "venueverse" && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        <AnimatedCounter target={200} suffix="+" /> Platform Users
+                      </span>
+                      <span className="rounded-full border border-[#ff5500]/40 bg-[#ff5500]/10 px-2.5 py-1 font-mono text-[10px] text-[#ff5500]">
+                        Founder &amp; Lead Developer
+                      </span>
+                      <span className="rounded-full border border-[#f5f2ea]/15 px-2.5 py-1 font-mono text-[10px] text-[#f5f2ea]/75">
+                        Built Beyond the Classroom
+                      </span>
+                    </div>
+                  )}
 
                   <p className="mt-3 text-sm leading-relaxed text-[#f5f2ea]/70">
                     {project.description}
