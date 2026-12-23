@@ -61,7 +61,7 @@ const INTRO_SPEECH =
 
 export function Hero() {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [stripCount, setStripCount] = useState(36);
+  const [stripCount, setStripCount] = useState(44);
   const [videoReady, setVideoReady] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -76,8 +76,8 @@ export function Hero() {
   const mediaLayerRef = useRef<HTMLDivElement>(null);
 
   const progressRef = useRef<number>(0);
-  const pointerRef = useRef<{ x: number; y: number }>({ x: -1, y: -1 });
-  const smoothPointerRef = useRef<{ x: number; y: number }>({ x: -1, y: -1 });
+  const pointerXRef = useRef<number>(-1);
+  const smoothPointerXRef = useRef<number>(-1);
   const inViewRef = useRef<boolean>(true);
   const rafRef = useRef<number>(0);
 
@@ -95,7 +95,7 @@ export function Hero() {
     const updateRM = () => setReducedMotion(mq.matches);
     const updateSize = () => {
       const w = window.innerWidth;
-      setStripCount(w >= 1024 ? 36 : w >= 768 ? 24 : 16);
+      setStripCount(w >= 1024 ? 44 : w >= 768 ? 28 : 16);
     };
     const t = setTimeout(() => {
       updateRM();
@@ -147,20 +147,18 @@ export function Hero() {
       const p = progressRef.current;
       let needsMoreFrames = false;
 
-      // Smooth pointer interpolation
-      if (pointerRef.current.x < 0) {
-        smoothPointerRef.current = { x: -1, y: -1 };
-      } else if (smoothPointerRef.current.x < 0) {
-        smoothPointerRef.current = { ...pointerRef.current };
+      // Smooth horizontal-only (X) pointer interpolation
+      if (pointerXRef.current < 0) {
+        smoothPointerXRef.current = -1;
+      } else if (smoothPointerXRef.current < 0) {
+        smoothPointerXRef.current = pointerXRef.current;
       } else {
-        const dx = pointerRef.current.x - smoothPointerRef.current.x;
-        const dy = pointerRef.current.y - smoothPointerRef.current.y;
-        if (Math.abs(dx) > 0.002 || Math.abs(dy) > 0.002) {
-          smoothPointerRef.current.x += dx * 0.22;
-          smoothPointerRef.current.y += dy * 0.22;
+        const dx = pointerXRef.current - smoothPointerXRef.current;
+        if (Math.abs(dx) > 0.002) {
+          smoothPointerXRef.current += dx * 0.22;
           needsMoreFrames = true;
         } else {
-          smoothPointerRef.current = { ...pointerRef.current };
+          smoothPointerXRef.current = pointerXRef.current;
         }
       }
 
@@ -170,26 +168,29 @@ export function Hero() {
       const exitOpacity = p > 0.92 ? Math.max(0.2, 1 - (p - 0.92) / 0.08) : 1;
       const scrollPortraitReveal = Math.min(1, Math.max(0, p / 0.16));
 
-      // LAYER 2: Independent Portrait Reveal Mask (0% visible initially!)
+      // LAYER 2: Independent Portrait Reveal Mask (0% visible initially, X-only vertical strips)
       if (mediaLayerRef.current) {
-        const px = smoothPointerRef.current.x;
-        const py = smoothPointerRef.current.y;
+        const px = smoothPointerXRef.current;
 
         if (scrollPortraitReveal > 0.02) {
-          // Scroll-controlled full reveal
-          const radiusPct = Math.round(18 + scrollPortraitReveal * 110);
+          // Scroll-controlled full-height reveal
           const mask =
-            scrollPortraitReveal >= 0.85
+            scrollPortraitReveal >= 0.9
               ? "none"
-              : `radial-gradient(circle ${radiusPct}vw at 58% 45%, #000 40%, rgba(0,0,0,0.7) 75%, transparent 100%)`;
+              : `linear-gradient(90deg, rgba(0,0,0,${scrollPortraitReveal.toFixed(3)}) 0%, rgba(0,0,0,${Math.min(1, scrollPortraitReveal * 1.25).toFixed(3)}) 58%, rgba(0,0,0,${scrollPortraitReveal.toFixed(3)}) 100%)`;
           mediaLayerRef.current.style.opacity = String(
             Math.min(1, scrollPortraitReveal * 1.15) * exitOpacity
           );
           mediaLayerRef.current.style.maskImage = mask;
           mediaLayerRef.current.style.webkitMaskImage = mask;
         } else if (px >= 0) {
-          // Localized cursor-only reveal (~180px radius around pointer)
-          const mask = `radial-gradient(180px circle at ${(px * 100).toFixed(2)}% ${(py * 100).toFixed(2)}%, #000 0%, rgba(0,0,0,0.85) 38%, transparent 100%)`;
+          // Full-height vertical glassmorphism strip reveal driven strictly by cursor X
+          const leftPct = Math.max(0, px * 100 - 11).toFixed(2);
+          const midLeftPct = Math.max(0, px * 100 - 4).toFixed(2);
+          const centerPct = (px * 100).toFixed(2);
+          const midRightPct = Math.min(100, px * 100 + 4).toFixed(2);
+          const rightPct = Math.min(100, px * 100 + 11).toFixed(2);
+          const mask = `linear-gradient(90deg, transparent 0%, transparent ${leftPct}%, rgba(0,0,0,0.55) ${midLeftPct}%, #000 ${centerPct}%, rgba(0,0,0,0.55) ${midRightPct}%, transparent ${rightPct}%, transparent 100%)`;
           mediaLayerRef.current.style.opacity = "1";
           mediaLayerRef.current.style.maskImage = mask;
           mediaLayerRef.current.style.webkitMaskImage = mask;
@@ -208,7 +209,7 @@ export function Hero() {
       }
 
       if (blindsOpen < 0.99) {
-        const px = smoothPointerRef.current.x;
+        const px = smoothPointerXRef.current;
         const radius = 0.15;
         for (let i = 0; i < stripCount; i++) {
           const strip = blindRefs.current[i];
@@ -281,15 +282,12 @@ export function Hero() {
     const onPointerMove = (e: MouseEvent) => {
       if (window.matchMedia("(pointer: coarse)").matches) return;
       if (progressRef.current >= 0.18) return;
-      pointerRef.current = {
-        x: e.clientX / Math.max(1, window.innerWidth),
-        y: e.clientY / Math.max(1, window.innerHeight),
-      };
+      pointerXRef.current = e.clientX / Math.max(1, window.innerWidth);
       scheduleFrame();
     };
 
     const onPointerLeave = () => {
-      pointerRef.current = { x: -1, y: -1 };
+      pointerXRef.current = -1;
       scheduleFrame();
     };
 
