@@ -181,11 +181,11 @@ export function Hero() {
         if (scrollReveal > 0.01) {
           // Scroll interaction progressively removes frosted glass completely
           glassLayerRef.current.style.opacity = String(
-            Math.max(0, (1 - scrollReveal) * (inPortraitZoneRef.current ? 0 : 0.94))
+            Math.max(0, (1 - scrollReveal) * (inPortraitZoneRef.current ? 0 : 0.96))
           );
         } else {
-          // Default State (0.94 frosted glass) vs Cursor Inside Portrait Area (0 = full reveal)
-          glassLayerRef.current.style.opacity = inPortraitZoneRef.current ? "0" : "0.94";
+          // Default State (0.96 frosted glass) vs Cursor Inside Portrait Area (0 = full reveal)
+          glassLayerRef.current.style.opacity = inPortraitZoneRef.current ? "0" : "0.96";
         }
       }
 
@@ -455,19 +455,19 @@ export function Hero() {
           />
         </div>
 
-        {/* LAYER B: Seamless Frosted-Glass Surface (80-90% opaque default -> 400ms dissolve on hover) */}
+        {/* LAYER B: Pre-rendered Seamless Frosted-Glass Surface (zero backdrop-filter GPU readback!) */}
         <div
           ref={glassLayerRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-[420ms] ease-out backdrop-blur-[48px]"
+          className="pointer-events-none absolute inset-0 z-20 will-change-[opacity] transition-opacity duration-[380ms] ease-out"
           style={{
-            opacity: 0.94,
+            opacity: 0.96,
             background: [
-              "radial-gradient(58% 68% at 18% 46%, rgba(8, 127, 140, 0.36), transparent 72%)",
-              "radial-gradient(56% 68% at 78% 48%, rgba(244, 117, 53, 0.30), transparent 70%)",
-              "radial-gradient(60% 60% at 50% 50%, rgba(16, 18, 25, 0.52), transparent 80%)",
-              "radial-gradient(110% 110% at 50% 50%, transparent 55%, rgba(8, 10, 16, 0.65) 100%)",
-              "rgba(12, 15, 22, 0.84)",
+              "radial-gradient(58% 68% at 18% 46%, rgba(8, 127, 140, 0.40), transparent 72%)",
+              "radial-gradient(56% 68% at 78% 48%, rgba(244, 117, 53, 0.34), transparent 70%)",
+              "radial-gradient(60% 60% at 50% 50%, rgba(16, 18, 25, 0.56), transparent 80%)",
+              "radial-gradient(110% 110% at 50% 50%, transparent 55%, rgba(8, 10, 16, 0.68) 100%)",
+              "rgba(11, 14, 21, 0.94)",
             ].join(", "),
           }}
         >
