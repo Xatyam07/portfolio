@@ -38,8 +38,8 @@ const data: Array<[string, string, string, string] | [string, string[]]> = [
       "02   GuardianX|Android development",
       "03   Cyber Threat AI|Threat detection",
       "04   FoodBridge|Donation logistics",
-      "05   HomeSphere AI|Home services AI",
-      "06   Speech-to-Text|Audio transcription",
+      "05   HomeSphere AI|homesphereai.vercel.app",
+      "06   VocalLab · Speech-to-Text|vocallab-assessment.vercel.app",
     ],
   ],
   [
@@ -66,7 +66,10 @@ const cards = data
           title
             .map((v) => {
               const [a, b] = v.split("|");
-              return "<div><b>" + a + "</b><em>" + b + "</em></div>";
+              const right = b.includes(".vercel.app")
+                ? '<a href="https://' + b + '/" target="_blank" rel="noopener noreferrer" style="color:#ff9259;text-decoration:none">' + b + " ↗</a>"
+                : b;
+              return "<div><b>" + a + "</b><em>" + right + "</em></div>";
             })
             .join("") +
           "</div>") +
