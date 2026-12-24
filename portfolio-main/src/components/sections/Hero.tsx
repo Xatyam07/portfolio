@@ -7,6 +7,7 @@ import { personalInfo } from "~/data/personal";
 
 const TOTAL_SCROLL_FRAMES = 600;
 const VIDEO_FPS = 60;
+const LOCAL_BLADE_COUNT = 11;
 
 const CHAPTERS = [
   {
@@ -73,6 +74,8 @@ export function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const pendingTimeRef = useRef<number>(0);
   const glassLayerRef = useRef<HTMLDivElement>(null);
+  const localBlindsRef = useRef<HTMLDivElement>(null);
+  const bladeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const entranceRef = useRef<HTMLDivElement>(null);
   const mainStageRef = useRef<HTMLDivElement>(null);
   const mediaLayerRef = useRef<HTMLDivElement>(null);
@@ -136,11 +139,14 @@ export function Hero() {
     };
   }, []);
 
-  // Coordinated V10 60 FPS all-intra scrubber + seamless glass reveal scheduler
+  // Coordinated V11 60 FPS all-intra scrubber + 3-state seamless glass & local blinds scheduler
   useEffect(() => {
     if (reducedMotion) {
       if (glassLayerRef.current) {
         glassLayerRef.current.style.opacity = "0";
+      }
+      if (localBlindsRef.current) {
+        localBlindsRef.current.style.opacity = "0";
       }
       if (mediaLayerRef.current) {
         mediaLayerRef.current.style.opacity = "1";
@@ -189,61 +195,77 @@ export function Hero() {
         }
       }
 
-      // Coordinated timeline:
-      // 0-8%: seamless frosted glass dissolves + entrance fades
-      // 8-30%: Ch 01, 30-50%: Ch 02, 50-70%: Ch 03, 70-95%: Ch 04, 95-100%: exit
-      const glassFade = Math.min(1, Math.max(0, p / 0.08));
-      const entranceOpacity = Math.max(0, 1 - p / 0.08);
-      const mainOpacity = Math.min(1, Math.max(0, (p - 0.05) / 0.08));
+      // State C Timeline:
+      // 0%: State A/B opaque glass + local 11-blade cursor interaction
+      // 0-15%: vertical blinds & glass progressively open
+      // 15-25%+: portrait 100% visible, all glass divisions gone
+      // 25-100%: 60 FPS bidirectional head rotation + chapters
+      const scrollReveal = Math.min(1, Math.max(0, p / 0.15));
+      const entranceOpacity = Math.max(0, 1 - p / 0.14);
+      const mainOpacity = Math.min(1, Math.max(0, (p - 0.1) / 0.1));
       const exitOpacity = p > 0.95 ? Math.max(0.2, 1 - (p - 0.95) / 0.05) : 1;
-      const scrollPortraitReveal = Math.min(1, Math.max(0, p / 0.08));
 
-      // Responsive horizontal reveal geometry (~320px clear center, ~150px feathered edges on desktop)
       const vw = Math.max(360, metricsRef.current.vw);
-      const clearHalfPct = (Math.min(175, Math.max(95, vw * 0.115)) / vw) * 100;
-      const featherPct = (Math.min(165, Math.max(75, vw * 0.105)) / vw) * 100;
-
-      // LAYER 2 & LAYER 3: Seamless Continuous Full-Height Horizontal Mask (X-only)
+      const zoneWidthPx = vw >= 768 ? 418 : 308;
+      const halfZonePct = ((zoneWidthPx * 0.5) / vw) * 100;
+      const clearHalfPct = halfZonePct * 0.56;
       const px = smoothPointerXRef.current;
-      if (mediaLayerRef.current && glassLayerRef.current) {
-        if (scrollPortraitReveal > 0.01) {
+
+      if (mediaLayerRef.current && glassLayerRef.current && localBlindsRef.current) {
+        if (scrollReveal > 0.01) {
+          // STATE C: Scroll-to-open transition (0-15% -> full clarity at 15-25%)
           const revealMask =
-            scrollPortraitReveal >= 0.9
+            scrollReveal >= 0.98
               ? "none"
-              : `linear-gradient(90deg, rgba(0,0,0,${scrollPortraitReveal.toFixed(3)}) 0%, rgba(0,0,0,${Math.min(1, scrollPortraitReveal * 1.25).toFixed(3)}) 58%, rgba(0,0,0,${scrollPortraitReveal.toFixed(3)}) 100%)`;
+              : `linear-gradient(90deg, rgba(0,0,0,${scrollReveal.toFixed(3)}) 0%, rgba(0,0,0,${Math.min(1, scrollReveal * 1.25).toFixed(3)}) 58%, rgba(0,0,0,${scrollReveal.toFixed(3)}) 100%)`;
           mediaLayerRef.current.style.opacity = String(
-            Math.min(1, scrollPortraitReveal * 1.15) * exitOpacity
+            Math.min(1, scrollReveal * 1.15) * exitOpacity
           );
           mediaLayerRef.current.style.maskImage = revealMask;
           mediaLayerRef.current.style.webkitMaskImage = revealMask;
 
-          glassLayerRef.current.style.opacity = String(Math.max(0, 1 - glassFade));
+          glassLayerRef.current.style.opacity = String(Math.max(0, 1 - scrollReveal));
           glassLayerRef.current.style.maskImage = "none";
           glassLayerRef.current.style.webkitMaskImage = "none";
+
+          localBlindsRef.current.style.opacity = "0";
         } else if (px >= 0) {
+          // STATE B: Local 11-blade vertical blinds ONLY around cursor X
           const cx = px * 100;
-          const oL = Math.max(0, cx - clearHalfPct - featherPct).toFixed(2);
+          const oL = Math.max(0, cx - halfZonePct).toFixed(2);
           const iL = Math.max(0, cx - clearHalfPct).toFixed(2);
           const iR = Math.min(100, cx + clearHalfPct).toFixed(2);
-          const oR = Math.min(100, cx + clearHalfPct + featherPct).toFixed(2);
+          const oR = Math.min(100, cx + halfZonePct).toFixed(2);
 
-          // Portrait visible inside clear center, feathered smoothly outward
           const portraitMask = `linear-gradient(90deg, transparent 0%, transparent ${oL}%, #000 ${iL}%, #000 ${iR}%, transparent ${oR}%, transparent 100%)`;
           mediaLayerRef.current.style.opacity = "1";
           mediaLayerRef.current.style.maskImage = portraitMask;
           mediaLayerRef.current.style.webkitMaskImage = portraitMask;
 
-          // Seamless frosted glass parts inversely over the exact same horizontal band
           const glassMask = `linear-gradient(90deg, #000 0%, #000 ${oL}%, transparent ${iL}%, transparent ${iR}%, #000 ${oR}%, #000 100%)`;
           glassLayerRef.current.style.opacity = "1";
           glassLayerRef.current.style.maskImage = glassMask;
           glassLayerRef.current.style.webkitMaskImage = glassMask;
+
+          localBlindsRef.current.style.opacity = "1";
+          localBlindsRef.current.style.transform = `translate3d(calc(${cx.toFixed(2)}vw - 50%), 0, 0)`;
+
+          const mid = (LOCAL_BLADE_COUNT - 1) / 2;
+          for (let i = 0; i < LOCAL_BLADE_COUNT; i++) {
+            const blade = bladeRefs.current[i];
+            if (!blade) continue;
+            const normDist = Math.abs(i - mid) / mid; // 0 at center, 1 at outer edge
+            const scaleX = 0.14 + Math.pow(normDist, 1.25) * 0.82;
+            const rotY = (i - mid) * 2.2 * (1 - normDist * 0.35);
+            blade.style.transform = `scaleX(${scaleX.toFixed(3)}) rotateY(${rotY.toFixed(1)}deg)`;
+          }
         } else {
-          // 100% concealed portrait behind seamless opaque frosted glass
+          // STATE A: Seamless opaque frosted glass, 0% portrait, 0 visible blades
           mediaLayerRef.current.style.opacity = "0";
           glassLayerRef.current.style.opacity = "1";
           glassLayerRef.current.style.maskImage = "none";
           glassLayerRef.current.style.webkitMaskImage = "none";
+          localBlindsRef.current.style.opacity = "0";
         }
       }
 
@@ -292,8 +314,16 @@ export function Hero() {
 
     const onPointerMove = (e: MouseEvent) => {
       if (window.matchMedia("(pointer: coarse)").matches) return;
-      if (progressRef.current >= 0.08) return;
+      if (progressRef.current >= 0.15) return;
       pointerXRef.current = e.clientX / Math.max(1, metricsRef.current.vw);
+      scheduleFrame();
+    };
+
+    const onTouch = (e: TouchEvent) => {
+      if (progressRef.current >= 0.15) return;
+      const t = e.touches[0];
+      if (!t) return;
+      pointerXRef.current = t.clientX / Math.max(1, metricsRef.current.vw);
       scheduleFrame();
     };
 
@@ -321,7 +351,8 @@ export function Hero() {
       },
       { threshold: 0 }
     );
-    if (heroRef.current) io.observe(heroRef.current);
+    const heroEl = heroRef.current;
+    if (heroEl) io.observe(heroEl);
 
     const vEl = videoRef.current;
     vEl?.addEventListener("seeked", seekVideoToLatest);
@@ -329,6 +360,9 @@ export function Hero() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("mousemove", onPointerMove, { passive: true });
+    heroEl?.addEventListener("touchstart", onTouch, { passive: true });
+    heroEl?.addEventListener("touchmove", onTouch, { passive: true });
+    heroEl?.addEventListener("touchend", onPointerLeave, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
     window.addEventListener("blur", onPointerLeave);
     document.addEventListener("visibilitychange", onVisChange);
@@ -338,6 +372,9 @@ export function Hero() {
       vEl?.removeEventListener("seeked", seekVideoToLatest);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onPointerMove);
+      heroEl?.removeEventListener("touchstart", onTouch);
+      heroEl?.removeEventListener("touchmove", onTouch);
+      heroEl?.removeEventListener("touchend", onPointerLeave);
       document.removeEventListener("mouseleave", onPointerLeave);
       window.removeEventListener("blur", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisChange);
@@ -448,7 +485,7 @@ export function Hero() {
           {!reducedMotion && !videoError && (
             <video
               ref={videoRef}
-              src="/videos/portrait_scroll_60fps_v10.mp4"
+              src="/videos/portrait_scroll_60fps_v11.mp4"
               poster="/animations/portrait-v8/desktop/frame-0000.webp"
               muted
               playsInline
@@ -517,6 +554,36 @@ export function Hero() {
           />
         </div>
 
+        {/* STATE B: 11 Local Vertical Glass Blades (only visible inside cursor interaction zone) */}
+        <div
+          ref={localBlindsRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed md:absolute inset-y-0 left-0 z-25 flex w-[308px] md:w-[418px] transition-opacity duration-250 ease-out"
+          style={{
+            opacity: 0,
+            perspective: "900px",
+            maskImage:
+              "linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%)",
+          }}
+        >
+          {Array.from({ length: LOCAL_BLADE_COUNT }).map((_, i) => (
+            <div
+              key={i}
+              ref={(el) => {
+                bladeRefs.current[i] = el;
+              }}
+              className="h-full flex-1 origin-center border-r border-white/[0.08]"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(16,20,30,0.72) 0%, rgba(10,13,20,0.52) 50%, rgba(16,20,30,0.74) 100%)",
+                boxShadow: "inset 1px 0 0 rgba(255,255,255,0.06)",
+              }}
+            />
+          ))}
+        </div>
+
         {/* LAYER 4A: PHASE ONE ENTRANCE */}
         <div
           ref={entranceRef}
@@ -535,13 +602,14 @@ export function Hero() {
               </span>
             </h1>
 
-            <div className="max-w-xl space-y-2 text-sm sm:text-base leading-relaxed text-[#F5F3EA]/80">
+            <div className="max-w-xl space-y-2 text-sm sm:text-base leading-relaxed text-[#F5F3EA]/85">
               <p>
-                Building intelligent software, secure systems and real-world
-                digital experiences.
+                Full-Stack Developer &amp; Computer Science Engineer building
+                production AI, cybersecurity, and real-time systems &mdash;
+                including VenueVerse, serving 200+ registered users.
               </p>
               <p className="font-mono text-xs text-[#F47736]/90">
-                Move your cursor to reveal the portrait &mdash; scroll to explore.
+                Move your cursor to part the glass &mdash; scroll to explore.
               </p>
             </div>
           </div>

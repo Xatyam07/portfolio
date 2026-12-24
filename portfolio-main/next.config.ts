@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/videos/portrait_scroll_60fps_v10.mp4",
+        source: "/videos/portrait_scroll_60fps_v11.mp4",
         headers: [
           {
             key: "Cache-Control",
