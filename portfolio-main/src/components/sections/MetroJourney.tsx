@@ -1,437 +1,236 @@
 "use client";
-
-import { useState, useEffect, useRef } from "react";
-import { ArrowDownRight } from "lucide-react";
-import { AnimatedCounter } from "~/components/ui/AnimatedCounter";
+import { useEffect, useRef } from "react";
 import { certificates } from "~/data/certificates";
-import { projects } from "~/data/projects";
+import { experiences } from "~/data/experience";
 
-const STATIONS = [
-  { id: "01", code: "L1-01", name: "About Me" },
-  { id: "02", code: "L1-02", name: "What I Build" },
-  { id: "03", code: "L1-03", name: "In Numbers" },
-  { id: "04", code: "L1-04", name: "Departure Board" },
-  { id: "05", code: "L1-05", name: "Selected Works" },
-] as const;
-
-const CAPABILITIES = [
-  {
-    num: "01",
-    title: "Full-Stack Applications",
-    desc: "End-to-end web platforms built with Next.js, React, TypeScript, FastAPI, Node.js, and PostgreSQL.",
-  },
-  {
-    num: "02",
-    title: "AI-Powered Platforms",
-    desc: "Practical intelligent workflows combining NLP models, multimodal threat analysis, and recommendation engines.",
-  },
-  {
-    num: "03",
-    title: "Secure Systems",
-    desc: "Authentication, JWT & Firebase session hardening, role-based access control, and input sanitization.",
-  },
-  {
-    num: "04",
-    title: "Real-Time Applications",
-    desc: "Low-latency WebSockets, WebRTC peer signaling, and live device telemetry synchronization.",
-  },
-  {
-    num: "05",
-    title: "Cloud & Deployment",
-    desc: "Production CI/CD workflows across Vercel, Render, Cloudinary, Neon PostgreSQL, and Docker.",
-  },
-  {
-    num: "06",
-    title: "Mobile Applications",
-    desc: "Native Android applications engineered with Kotlin, Jetpack Compose, Material 3, and background services.",
-  },
+// Trusted static content only. Escape any future external data.
+const data: Array<[string, string, string, string] | [string, string[]]> = [
+  [
+    "About me",
+    "From Kanpur to<br>production<span>.</span>",
+    "I’m Satyam Mishra, a computer science student at PSIT Kanpur, graduating in 2027. I build software for people planning events, sharing food and checking suspicious content.",
+    "JAVA  /  TYPESCRIPT  /  PYTHON  /  KOTLIN",
+  ],
+  [
+    "What I build",
+    [
+      "Full-stack web|Venue search and booking with Next.js and FastAPI",
+      "AI systems|Text and image analysis for Cyber Threat AI",
+      "Real-time apps|Live updates through WebSockets and WebRTC",
+      "Mobile apps|Native Android with Kotlin and cross-platform Flutter",
+      "Secure systems|Authentication and role-based access",
+      "Cloud delivery|Vercel, Render and PostgreSQL",
+    ],
+  ],
+  [
+    "In numbers",
+    [
+      "VenueVerse users|200+",
+      "Graduation|2027",
+      `Certifications|${certificates.length}`,
+      `Experience entries|${experiences.length}`,
+    ],
+  ],
+  [
+    "Departure board",
+    [
+      "01   VenueVerse|Booking platforms",
+      "02   GuardianX|Android development",
+      "03   Cyber Threat AI|Threat detection",
+      "04   FoodBridge|Donation logistics",
+    ],
+  ],
+  [
+    "Next stop",
+    "Selected<br>Works<span>.</span>",
+    "Four projects, from venue discovery to food redistribution.",
+    "SCROLL DOWN TO THE PLATFORM  ↓",
+  ],
 ];
 
-const DEPARTURE_ROWS = [
-  { code: "FULL-STACK ENGINEERING", detail: "End-to-end development", status: "ACTIVE" },
-  { code: "PRODUCTION EXPERIENCE", detail: "Real-world deployed applications", status: "LIVE" },
-  { code: "SECURITY FIRST", detail: "Responsible engineering practices", status: "VERIFIED" },
-  { code: "AI INTEGRATION", detail: "Practical intelligent systems", status: "DEPLOYED" },
-  { code: "PROBLEM SOLVING", detail: "Data structures and algorithms", status: "300+ DSA" },
-  { code: "CONTINUOUS LEARNING", detail: "Adaptable engineering mindset", status: "2027 CSE" },
-];
+const cards = data
+  .map(
+    ([label, title, body, foot], i) =>
+      '<section class="mjpage"><div class="mjcontent"><div class="mjtag"><span>●</span> &nbsp; K0' +
+      (i + 1) +
+      " &nbsp; " +
+      label +
+      "</div>" +
+      (typeof title === "string"
+        ? "<h2>" + title + "</h2><p>" + body + "</p><small>" + foot + "</small>"
+        : '<div class="mjgrid mjg' +
+          i +
+          '">' +
+          title
+            .map((v) => {
+              const [a, b] = v.split("|");
+              return "<div><b>" + a + "</b><em>" + b + "</em></div>";
+            })
+            .join("") +
+          "</div>") +
+      "</div></section>"
+  )
+  .join("");
 
-const SKYLINE_BUILDINGS = [
-  { x: 20, w: 46, h: 110, win: [28, 52, 76] },
-  { x: 76, w: 60, h: 155, win: [35, 65, 95, 125] },
-  { x: 148, w: 42, h: 95, win: [24, 52] },
-  { x: 204, w: 68, h: 175, win: [40, 72, 104, 136] },
-  { x: 286, w: 50, h: 120, win: [32, 64, 92] },
-  { x: 350, w: 74, h: 190, win: [42, 78, 114, 150] },
-  { x: 438, w: 48, h: 105, win: [26, 56] },
-  { x: 500, w: 64, h: 162, win: [36, 70, 104, 134] },
-  { x: 578, w: 54, h: 130, win: [30, 62, 94] },
-  { x: 646, w: 70, h: 180, win: [44, 78, 112, 146] },
-  { x: 730, w: 46, h: 115, win: [28, 58, 86] },
-  { x: 790, w: 66, h: 150, win: [34, 68, 102] },
-  { x: 870, w: 52, h: 125, win: [30, 60, 90] },
-  { x: 936, w: 72, h: 170, win: [40, 74, 108, 140] },
-  { x: 1022, w: 56, h: 110, win: [28, 58] },
-  { x: 1092, w: 64, h: 145, win: [36, 70, 104] },
-];
-
-export function MetroJourney() {
-  const [activeStation, setActiveStation] = useState(0);
-  const [flapTick, setFlapTick] = useState(0);
-  const triggerRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  useEffect(() => {
-    const observers: IntersectionObserver[] = [];
-    triggerRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setActiveStation(idx);
-          }
-        },
-        { rootMargin: "-35% 0px -45% 0px", threshold: 0.05 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-    return () => observers.forEach((o) => o.disconnect());
-  }, []);
-
-  useEffect(() => {
-    if (activeStation !== 3) return;
-    let tick = 0;
-    const id = setInterval(() => {
-      tick += 1;
-      setFlapTick(tick);
-      if (tick >= 6) clearInterval(id);
-    }, 90);
-    return () => clearInterval(id);
-  }, [activeStation]);
-
-  const trainProgress = (activeStation / (STATIONS.length - 1)) * 74 + 6;
-
+function city(seed: number) {
+  let v = seed;
+  const r = () => (v = (v * 16807) % 2147483647) / 2147483647;
+  let s = "";
+  for (let x = 0; x < 2400; x += 52) {
+    const y = Math.floor(r() * 160) + 20;
+    s += '<rect x="' + x + '" y="' + y + '" width="49" height="260"/>';
+    for (let j = y + 9; j < 245; j += 17)
+      if (r() > 0.4)
+        s +=
+          '<rect fill="#e36932" opacity=".27" x="' +
+          (x + 8 + Math.floor(r() * 3) * 12) +
+          '" y="' +
+          j +
+          '" width="5" height="3"/>';
+  }
   return (
-    <section
-      id="journey"
-      className="relative border-t border-[#24242B] bg-[#0B0B0F]"
-    >
-      {/* Desktop Sticky Cinema + Scroll-Driven Stations */}
-      <div className="mx-auto max-w-7xl px-5 md:px-10 py-20 lg:py-0">
-        {/* Route Header */}
-        <div className="lg:sticky lg:top-16 z-20 bg-[#0B0B0F]/95 backdrop-blur-sm pt-6 pb-4 border-b border-[#24242B] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="h-2 w-2 rounded-full bg-[#FF7138]" />
-            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#F4F2EA]">
-              ENGINEERING LINE &mdash; KANPUR &rarr; THE FUTURE
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {STATIONS.map((st, idx) => {
-              const active = idx === activeStation;
-              return (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveStation(idx);
-                    triggerRefs.current[idx]?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "center",
-                    });
-                  }}
-                  className={`rounded-full px-3 py-1 font-mono text-[10px] tracking-wider uppercase transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#FF7138] text-[#0B0B0F] font-bold"
-                      : "border border-[#24242B] text-[#A4A4A9] hover:text-[#F4F2EA]"
-                  }`}
-                >
-                  {st.id} {st.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Station 01 — About Me */}
-        <div
-          ref={(el) => {
-            triggerRefs.current[0] = el;
-          }}
-          className="py-16 md:py-24 border-b border-[#24242B]/70"
-        >
-          <div className="grid gap-10 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-7 space-y-5">
-              <span className="font-mono text-xs tracking-[0.18em] uppercase text-[#FF7138]">
-                Station 01 &mdash; About Me
-              </span>
-              <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-[-0.03em] leading-[1.03] text-[#F4F2EA]">
-                Building software that moves ideas forward.
-              </h2>
-              <p className="text-base sm:text-lg leading-relaxed text-[#A4A4A9] max-w-2xl">
-                Final-year B.Tech Computer Science and Engineering student
-                specializing in cybersecurity at Pranveer Singh Institute of
-                Technology, Kanpur, with practical experience developing
-                full-stack applications, AI-powered systems, and
-                production-deployed software.
-              </p>
-            </div>
-
-            <div className="lg:col-span-5 space-y-4 border-l border-[#24242B] pl-6">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#FF7138]">
-                Verified Academic Record
-              </p>
-              <div className="space-y-4 text-sm">
-                <div>
-                  <p className="font-semibold text-[#F4F2EA]">
-                    Pranveer Singh Institute of Technology, Kanpur
-                  </p>
-                  <p className="text-[#A4A4A9]">
-                    B.Tech CSE (Cybersecurity Specialization) &middot; GPA 7.2 &middot; 2023&ndash;2027
-                  </p>
-                </div>
-                <div>
-                  <p className="font-semibold text-[#F4F2EA]">
-                    S.R. Education Centre, Kanpur
-                  </p>
-                  <p className="text-[#A4A4A9]">
-                    CISCE Intermediate: 66.7% (2022) &middot; High School: 81.5% (2020)
-                  </p>
-                </div>
-                <div>
-                  <p className="font-semibold text-[#F4F2EA]">
-                    Lead Developer &mdash; VenueVerse
-                  </p>
-                  <p className="text-[#A4A4A9]">
-                    Production AI venue discovery platform serving 200+ registered users.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Station 02 — What I Build */}
-        <div
-          ref={(el) => {
-            triggerRefs.current[1] = el;
-          }}
-          className="py-16 md:py-24 border-b border-[#24242B]/70 space-y-10"
-        >
-          <div>
-            <span className="font-mono text-xs tracking-[0.18em] uppercase text-[#FF7138]">
-              Station 02 &mdash; What I Build
-            </span>
-            <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#F4F2EA]">
-              Six Core Engineering Capabilities
-            </h2>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {CAPABILITIES.map((cap) => (
-              <div
-                key={cap.num}
-                className="group rounded-xl border border-[#24242B] bg-[#111116] p-6 transition-colors hover:border-[#FF7138]/60"
-              >
-                <span className="font-mono text-xs text-[#FF7138]">{cap.num}</span>
-                <h3 className="mt-2 font-display text-lg font-semibold text-[#F4F2EA]">
-                  {cap.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#A4A4A9]">
-                  {cap.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Station 03 — Engineering in Numbers */}
-        <div
-          ref={(el) => {
-            triggerRefs.current[2] = el;
-          }}
-          className="py-16 md:py-24 border-b border-[#24242B]/70 space-y-10"
-        >
-          <div>
-            <span className="font-mono text-xs tracking-[0.18em] uppercase text-[#FF7138]">
-              Station 03 &mdash; Proof &amp; Metrics
-            </span>
-            <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#F4F2EA]">
-              Engineering in Numbers
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
-            <div className="border-t border-[#24242B] pt-4">
-              <p className="font-display text-4xl sm:text-5xl font-bold text-[#FF7138]">
-                <AnimatedCounter target={200} suffix="+" />
-              </p>
-              <p className="mt-2 font-mono text-xs text-[#A4A4A9]">
-                VenueVerse Registered Users
-              </p>
-            </div>
-            <div className="border-t border-[#24242B] pt-4">
-              <p className="font-display text-4xl sm:text-5xl font-bold text-[#F4F2EA]">
-                <AnimatedCounter target={300} suffix="+" />
-              </p>
-              <p className="mt-2 font-mono text-xs text-[#A4A4A9]">
-                DSA Problems Solved
-              </p>
-            </div>
-            <div className="border-t border-[#24242B] pt-4">
-              <p className="font-display text-4xl sm:text-5xl font-bold text-[#F4F2EA]">
-                <AnimatedCounter target={projects.length} />
-              </p>
-              <p className="mt-2 font-mono text-xs text-[#A4A4A9]">
-                Shipped Projects
-              </p>
-            </div>
-            <div className="border-t border-[#24242B] pt-4">
-              <p className="font-display text-4xl sm:text-5xl font-bold text-[#F4F2EA]">
-                <AnimatedCounter target={certificates.length} />
-              </p>
-              <p className="mt-2 font-mono text-xs text-[#A4A4A9]">
-                Verified Certifications
-              </p>
-            </div>
-            <div className="border-t border-[#24242B] pt-4">
-              <p className="font-display text-4xl sm:text-5xl font-bold text-[#245C78]">
-                2027
-              </p>
-              <p className="mt-2 font-mono text-xs text-[#A4A4A9]">
-                B.Tech CSE Graduation
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Station 04 — Why Work With Me (Animated Departure Board) */}
-        <div
-          ref={(el) => {
-            triggerRefs.current[3] = el;
-          }}
-          className="py-16 md:py-24 border-b border-[#24242B]/70 space-y-8"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="font-mono text-xs tracking-[0.18em] uppercase text-[#FF7138]">
-                Station 04 &mdash; Why Work With Me
-              </span>
-              <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#F4F2EA]">
-                Engineering Departure Board
-              </h2>
-            </div>
-            <span className="font-mono text-xs text-[#A4A4A9]">
-              PLATFORM 01 &middot; KANPUR CENTRAL
-            </span>
-          </div>
-
-          <div className="rounded-2xl border border-[#24242B] bg-[#111116] overflow-hidden">
-            {DEPARTURE_ROWS.map((row, idx) => (
-              <div
-                key={row.code}
-                className="grid grid-cols-1 md:grid-cols-12 items-center gap-2 md:gap-4 px-5 py-4 border-b border-[#24242B] last:border-b-0 transition-opacity duration-300"
-                style={{ opacity: flapTick >= idx ? 1 : 0.65 }}
-              >
-                <div className="md:col-span-4 font-mono text-xs sm:text-sm font-bold tracking-wider text-[#F4F2EA]">
-                  {row.code}
-                </div>
-                <div className="md:col-span-6 text-sm text-[#A4A4A9]">
-                  {row.detail}
-                </div>
-                <div className="md:col-span-2 md:text-right">
-                  <span className="inline-block rounded bg-[#0B0B0F] border border-[#FF7138]/40 px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-[#FF7138]">
-                    {row.status}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Station 05 — Kanpur Metro Skyline & Arrival into Selected Works */}
-        <div
-          ref={(el) => {
-            triggerRefs.current[4] = el;
-          }}
-          className="pt-16 pb-10 space-y-10"
-        >
-          <div className="text-center space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#24242B] bg-[#111116] px-4 py-1.5 font-mono text-xs text-[#FF7138]">
-              <span className="h-2 w-2 rounded-full bg-[#FF7138]" />
-              L1-05 &middot; NEXT STOP
-            </span>
-            <h2 className="font-display text-4xl sm:text-6xl md:text-7xl font-bold uppercase tracking-[-0.04em] text-[#F4F2EA]">
-              SELECTED WORKS
-            </h2>
-            <a
-              href="#works"
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#FF7138] hover:underline"
-            >
-              Enter Showcase
-              <ArrowDownRight size={14} />
-            </a>
-          </div>
-
-          {/* Kanpur-inspired Dark Skyline + Moving Copper-Accent Metro Train */}
-          <div className="relative h-48 sm:h-56 w-full overflow-hidden rounded-2xl border border-[#24242B] bg-[#0B0B0F]">
-            <svg
-              viewBox="0 0 1180 220"
-              preserveAspectRatio="xMidYMax slice"
-              className="h-full w-full"
-              aria-hidden="true"
-            >
-              {SKYLINE_BUILDINGS.map((b, i) => (
-                <g key={i}>
-                  <rect
-                    x={b.x}
-                    y={195 - b.h}
-                    width={b.w}
-                    height={b.h}
-                    fill="#111116"
-                    stroke="#24242B"
-                    strokeWidth="1"
-                  />
-                  {b.win.map((wy, wi) => (
-                    <rect
-                      key={wi}
-                      x={b.x + 12}
-                      y={195 - b.h + wy}
-                      width="6"
-                      height="6"
-                      fill="#FF7138"
-                      fillOpacity={wi % 2 === 0 ? "0.45" : "0.2"}
-                    />
-                  ))}
-                </g>
-              ))}
-              {/* Railway Track */}
-              <line x1="0" y1="196" x2="1180" y2="196" stroke="#24242B" strokeWidth="2" />
-              <line x1="0" y1="201" x2="1180" y2="201" stroke="#FF7138" strokeOpacity="0.3" strokeWidth="1" />
-            </svg>
-
-            {/* Moving Futuristic Metro Train */}
-            <div
-              className="absolute bottom-[22px] transition-all duration-700 ease-out"
-              style={{ left: `${trainProgress}%` }}
-            >
-              <div className="relative h-9 w-44 sm:w-56 rounded-t-xl rounded-b-sm border border-[#24242B] bg-[#16161d] shadow-[0_0_24px_rgba(255,113,56,0.2)] flex items-center justify-around px-3">
-                {[0, 1, 2, 3].map((w) => (
-                  <span
-                    key={w}
-                    className="h-3.5 w-7 rounded-sm bg-[#245C78]/40 border border-[#24242B]"
-                  />
-                ))}
-                {/* Warm copper accent stripe */}
-                <span className="absolute inset-x-0 bottom-1.5 h-0.5 bg-[#FF7138]" />
-                {/* Headlight */}
-                <span className="absolute -right-1 bottom-2 h-2 w-2 rounded-full bg-[#FF7138] shadow-[0_0_12px_#FF7138]" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    '<svg class="mjcity" viewBox="0 0 2400 250" preserveAspectRatio="none">' +
+    s +
+    "</svg>"
   );
 }
+
+const train =
+  '<svg class="mjtrain" viewBox="0 0 480 120"><defs><linearGradient id="mjsteel" x2="0" y2="1"><stop stop-color="#393b49"/><stop offset="1" stop-color="#12131b"/></linearGradient></defs><path d="M5 92V27Q5 10 24 10H391Q451 10 474 78V99Q474 104 459 104H18Q5 104 5 92Z" fill="url(#mjsteel)" stroke="#575969"/><g stroke="#555667" fill="#080a11">' +
+  Array.from(
+    { length: 5 },
+    (_, i) =>
+      '<rect x="' + (32 + i * 71) + '" y="27" width="53" height="31" rx="5"/>'
+  ).join("") +
+  '<path d="M389 27H401Q434 29 449 58H389Z"/></g><path fill="#ff6528" d="M5 70H471L474 76H5Z"/><circle cx="465" cy="87" r="5" fill="#ffdbaf"/>' +
+  [64, 137, 339, 410]
+    .map(
+      (x) =>
+        '<circle cx="' +
+        x +
+        '" cy="109" r="10" fill="#090a10" stroke="#646572"/>'
+    )
+    .join("") +
+  "</svg>";
+
+const html =
+  '<div class="mjstage"><div class="mjscene"><header><strong>SM<span>.</span></strong><small>KANPUR &nbsp; / &nbsp; LINE 01</small></header><div class="mjroute">The journey <small>Kanpur → Selected Works</small><i></i></div>' +
+  city(8) +
+  city(57) +
+  '<div class="mjtrack"></div>' +
+  train +
+  '<div class="mjrow">' +
+  cards +
+  '</div><nav aria-label="Journey stops">' +
+  data
+    .map(
+      ([label], i) =>
+        '<button aria-label="' + label + '">0' + (i + 1) + "</button>"
+    )
+    .join("") +
+  '</nav></div><div class="mjworks"><small>SM. &nbsp; / &nbsp; PROJECT ARCHIVE</small><h2>Selected Works<span>.</span></h2><p>Scroll to explore ↓</p></div><div class="mjdoor mjleft" aria-hidden="true"><b>SELECTED</b></div><div class="mjdoor mjright" aria-hidden="true"><b>WORKS</b></div></div>';
+
+const css = `
+.mj{height:800vh;height:800svh;background:#090a10;color:#f5f3eb;font:16px Arial,sans-serif;position:relative;--orange:#ff6829}
+.mj *{box-sizing:border-box}.mjstage,.mjscene,.mjworks{height:100vh;height:100svh;overflow:hidden}.mjstage{position:sticky;top:0;isolation:isolate}.mjscene,.mjworks,.mjdoor{position:absolute;inset:0}.mj span{color:var(--orange)}
+.mj header,.mjroute{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;top:4%;font:13px monospace;color:#b0afb9}.mj header strong{font:bold 22px Arial;color:white}.mj small{font:12px monospace;letter-spacing:.08em;color:#b2b0b6}.mjroute{top:12%;padding-bottom:14px;border-bottom:1px solid #373740}.mjroute i{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--orange);transform-origin:left;transform:scaleX(0)}
+.mjrow{position:absolute;top:18%;height:53%;width:100%;display:flex;will-change:transform}.mjpage{flex:0 0 100%;display:grid;align-items:center;padding:0 7%;min-width:0}.mjcontent{max-width:1150px;width:100%;margin:auto}.mjtag{display:inline-block;border:1px solid #34343b;border-radius:7px;padding:9px 15px;font:13px monospace;background:#15151d;margin-bottom:2vh}
+.mj h2{font:700 clamp(42px,min(7.4vw,10vh),130px)/.97 Arial;letter-spacing:-.065em;margin:0}.mj p{max-width:680px;font-size:clamp(15px,2.1vh,23px);line-height:1.48;color:#bcbcc4;margin:2vh 0}
+.mjgrid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #35353b;gap:1px;background:#29292e;border-radius:14px;overflow:hidden}.mjgrid>div{background:#0e0e15;padding:clamp(13px,3vh,37px)}.mjgrid b{font-size:clamp(16px,1.5vw,24px)}.mjgrid em{display:block;font:normal clamp(14px,1.15vw,20px)/1.4 Arial;color:#b5b5be;margin-top:9px}.mjg2{grid-template-columns:repeat(2,1fr)}.mjg2 b{font:12px monospace;text-transform:uppercase;letter-spacing:.1em;color:#b5b5be}.mjg2 em{font:bold 6vh Arial;color:white}.mjg3{grid-template-columns:1fr}.mjg3>div{display:flex;align-items:center;justify-content:space-between;padding:2.4vh 3vw}.mjg3 em{margin:0;color:#ff9259;font-family:monospace}
+.mjcity{position:absolute;bottom:12%;height:24%;width:200%;fill:#191a23;opacity:.8}.mjcity:first-of-type{height:30%;opacity:.46}.mjtrack{position:absolute;bottom:11%;height:1.3%;width:100%;border-block:1px solid #585961;background:repeating-linear-gradient(90deg,#50525a 0 3px,transparent 3px 38px)}.mjtrain{position:absolute;bottom:12.3%;width:min(28vw,48vh);left:0}.mj nav{position:absolute;bottom:1.2%;width:100%;display:flex;justify-content:center;gap:1vw}.mj button{background:none;color:#afafba;padding:9px;border:0;font:14px monospace;cursor:pointer;min-width:42px}.mj button[aria-current=true]{color:#ff803c;border-bottom:2px solid}
+.mjworks{display:grid;align-content:center;justify-items:center;background:radial-gradient(ellipse at bottom,#351a12,#090a10 60%);text-align:center;transform:translateY(100%)}.mjworks h2{margin-top:3vh;font-size:11vw}
+.mjdoor{width:50.1%;display:flex;align-items:center;background:repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 12px),linear-gradient(115deg,#12131a,#21222a 50%,#101118);font:bold 8vw Arial;letter-spacing:-.06em}.mjleft{justify-content:flex-end;transform:translateX(-101%);border-right:2px solid var(--orange);padding-right:2vw}.mjright{left:auto;transform:translateX(101%);padding-left:2vw}
+@media(max-width:740px){.mjgrid{grid-template-columns:repeat(2,1fr)}.mjgrid>div{padding:1.6vh 2.4vw}.mjgrid em{font-size:12px;margin-top:4px}.mjgrid b{font-size:14px}.mjg2 em{font-size:34px}.mjg3{grid-template-columns:1fr}.mjg3>div{display:block}.mj small,.mjroute{font-size:10px}.mjtrain{width:42vw}.mjpage{padding:0 5%}.mj h2{font-size:10vw}.mjtag{font-size:11px}}
+@media(prefers-reduced-motion:reduce),(max-height:640px){.mj,.mjstage,.mjscene,.mjrow,.mjworks{height:auto;position:relative;inset:auto;transform:none!important;display:block}.mj header,.mjroute{position:static;margin:0 5%;padding:18px 0}.mjpage,.mjworks{padding:40px 6%}.mjcity,.mjdoor,.mjtrain,.mjtrack,.mj nav{display:none}}
+`;
+
+function mount(root: HTMLDivElement) {
+  const [stage, scene, row, bar, works, left, right] = [
+    ".mjstage",
+    ".mjscene",
+    ".mjrow",
+    ".mjroute i",
+    ".mjworks",
+    ".mjleft",
+    ".mjright",
+  ].map((s) => root.querySelector<HTMLElement>(s)!);
+  const trainEl = root.querySelector<SVGSVGElement>("svg.mjtrain")!;
+  const cities = root.querySelectorAll<SVGSVGElement>("svg.mjcity");
+  const buttons = Array.from(root.querySelectorAll("button"));
+  const clamp = (x: number) => Math.max(0, Math.min(1, x));
+  let frame = 0;
+  let active = -1;
+
+  function draw() {
+    frame = 0;
+    const range = root.offsetHeight - stage.offsetHeight;
+    const p = range > 0 ? clamp(-root.getBoundingClientRect().top / range) : 0;
+    const x = clamp(p / 0.68);
+    const v = clamp((p - 0.7) / 0.14);
+    const gate = clamp((p - 0.74) / 0.09) - clamp((p - 0.88) / 0.105);
+    const travel = stage.clientWidth - trainEl.clientWidth;
+    row.style.transform = "translate3d(" + -400 * x + "%,0,0)";
+    bar.style.transform = "scaleX(" + x + ")";
+    cities.forEach(
+      (el, i) => (el.style.transform = "translateX(" + -x * (i ? 46 : 22) + "%)")
+    );
+    trainEl.style.transform = "translateX(" + travel * (0.07 + 0.86 * x) + "px)";
+    scene.style.transform = "translateY(" + -100 * v + "%)";
+    works.style.transform = "translateY(" + 100 * (1 - v) + "%)";
+    left.style.transform = "translateX(" + -101 * (1 - gate) + "%)";
+    right.style.transform = "translateX(" + 101 * (1 - gate) + "%)";
+    const index = Math.round(4 * x);
+    if (active !== index) {
+      active = index;
+      buttons.forEach((b, i) => b.setAttribute("aria-current", String(i === index)));
+    }
+    scene.inert = v === 1;
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  const handlers = buttons.map((b, i) => {
+    const go = () =>
+      window.scrollTo({
+        top:
+          window.scrollY +
+          root.getBoundingClientRect().top +
+          (root.offsetHeight - stage.offsetHeight) * 0.17 * i,
+        behavior: "smooth",
+      });
+    b.addEventListener("click", go);
+    return () => b.removeEventListener("click", go);
+  });
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  draw();
+
+  return () => {
+    cancelAnimationFrame(frame);
+    handlers.forEach((fn) => fn());
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+  };
+}
+
+const content = "<style>" + css + "</style>" + html;
+
+export function MetroJourney() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (root.current) return mount(root.current);
+  }, []);
+  return (
+    <div
+      id="journey"
+      className="mj"
+      ref={root}
+      dangerouslySetInnerHTML={{ __html: content }}
+    />
+  );
+}
+
+export default MetroJourney;
