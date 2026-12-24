@@ -7,7 +7,7 @@ import { personalInfo } from "~/data/personal";
 
 const TOTAL_SCROLL_FRAMES = 600;
 const VIDEO_FPS = 60;
-const LOCAL_BLADE_COUNT = 11;
+const PORTRAIT_ZONE_MIN_X = 0.36;
 
 const CHAPTERS = [
   {
@@ -74,15 +74,12 @@ export function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const pendingTimeRef = useRef<number>(0);
   const glassLayerRef = useRef<HTMLDivElement>(null);
-  const localBlindsRef = useRef<HTMLDivElement>(null);
-  const bladeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const entranceRef = useRef<HTMLDivElement>(null);
   const mainStageRef = useRef<HTMLDivElement>(null);
   const mediaLayerRef = useRef<HTMLDivElement>(null);
 
   const progressRef = useRef<number>(0);
-  const pointerXRef = useRef<number>(-1);
-  const smoothPointerXRef = useRef<number>(-1);
+  const inPortraitZoneRef = useRef<boolean>(false);
   const metricsRef = useRef<{ top: number; range: number; vw: number }>({
     top: 0,
     range: 1,
@@ -139,19 +136,14 @@ export function Hero() {
     };
   }, []);
 
-  // Coordinated V11 60 FPS all-intra scrubber + 3-state seamless glass & local blinds scheduler
+  // Coordinated V11 60 FPS all-intra scrubber + two-state frosted glass -> full portrait reveal
   useEffect(() => {
     if (reducedMotion) {
       if (glassLayerRef.current) {
         glassLayerRef.current.style.opacity = "0";
       }
-      if (localBlindsRef.current) {
-        localBlindsRef.current.style.opacity = "0";
-      }
       if (mediaLayerRef.current) {
         mediaLayerRef.current.style.opacity = "1";
-        mediaLayerRef.current.style.maskImage = "none";
-        mediaLayerRef.current.style.webkitMaskImage = "none";
       }
       if (entranceRef.current) {
         entranceRef.current.style.opacity = "0";
@@ -178,94 +170,22 @@ export function Hero() {
       if (!inViewRef.current || document.hidden) return;
 
       const p = progressRef.current;
-      let needsMoreFrames = false;
-
-      // Smooth horizontal-only (X) pointer interpolation
-      if (pointerXRef.current < 0) {
-        smoothPointerXRef.current = -1;
-      } else if (smoothPointerXRef.current < 0) {
-        smoothPointerXRef.current = pointerXRef.current;
-      } else {
-        const dx = pointerXRef.current - smoothPointerXRef.current;
-        if (Math.abs(dx) > 0.0015) {
-          smoothPointerXRef.current += dx * 0.28;
-          needsMoreFrames = true;
-        } else {
-          smoothPointerXRef.current = pointerXRef.current;
-        }
-      }
-
-      // State C Timeline:
-      // 0%: State A/B opaque glass + local 11-blade cursor interaction
-      // 0-15%: vertical blinds & glass progressively open
-      // 15-25%+: portrait 100% visible, all glass divisions gone
-      // 25-100%: 60 FPS bidirectional head rotation + chapters
       const scrollReveal = Math.min(1, Math.max(0, p / 0.15));
       const entranceOpacity = Math.max(0, 1 - p / 0.14);
       const mainOpacity = Math.min(1, Math.max(0, (p - 0.1) / 0.1));
       const exitOpacity = p > 0.95 ? Math.max(0.2, 1 - (p - 0.95) / 0.05) : 1;
 
-      const vw = Math.max(360, metricsRef.current.vw);
-      const zoneWidthPx = vw >= 768 ? 418 : 308;
-      const halfZonePct = ((zoneWidthPx * 0.5) / vw) * 100;
-      const clearHalfPct = halfZonePct * 0.56;
-      const px = smoothPointerXRef.current;
+      if (mediaLayerRef.current && glassLayerRef.current) {
+        mediaLayerRef.current.style.opacity = String(exitOpacity);
 
-      if (mediaLayerRef.current && glassLayerRef.current && localBlindsRef.current) {
         if (scrollReveal > 0.01) {
-          // STATE C: Scroll-to-open transition (0-15% -> full clarity at 15-25%)
-          const revealMask =
-            scrollReveal >= 0.98
-              ? "none"
-              : `linear-gradient(90deg, rgba(0,0,0,${scrollReveal.toFixed(3)}) 0%, rgba(0,0,0,${Math.min(1, scrollReveal * 1.25).toFixed(3)}) 58%, rgba(0,0,0,${scrollReveal.toFixed(3)}) 100%)`;
-          mediaLayerRef.current.style.opacity = String(
-            Math.min(1, scrollReveal * 1.15) * exitOpacity
+          // Scroll interaction progressively removes frosted glass completely
+          glassLayerRef.current.style.opacity = String(
+            Math.max(0, (1 - scrollReveal) * (inPortraitZoneRef.current ? 0 : 0.94))
           );
-          mediaLayerRef.current.style.maskImage = revealMask;
-          mediaLayerRef.current.style.webkitMaskImage = revealMask;
-
-          glassLayerRef.current.style.opacity = String(Math.max(0, 1 - scrollReveal));
-          glassLayerRef.current.style.maskImage = "none";
-          glassLayerRef.current.style.webkitMaskImage = "none";
-
-          localBlindsRef.current.style.opacity = "0";
-        } else if (px >= 0) {
-          // STATE B: Local 11-blade vertical blinds ONLY around cursor X
-          const cx = px * 100;
-          const oL = Math.max(0, cx - halfZonePct).toFixed(2);
-          const iL = Math.max(0, cx - clearHalfPct).toFixed(2);
-          const iR = Math.min(100, cx + clearHalfPct).toFixed(2);
-          const oR = Math.min(100, cx + halfZonePct).toFixed(2);
-
-          const portraitMask = `linear-gradient(90deg, transparent 0%, transparent ${oL}%, #000 ${iL}%, #000 ${iR}%, transparent ${oR}%, transparent 100%)`;
-          mediaLayerRef.current.style.opacity = "1";
-          mediaLayerRef.current.style.maskImage = portraitMask;
-          mediaLayerRef.current.style.webkitMaskImage = portraitMask;
-
-          const glassMask = `linear-gradient(90deg, #000 0%, #000 ${oL}%, transparent ${iL}%, transparent ${iR}%, #000 ${oR}%, #000 100%)`;
-          glassLayerRef.current.style.opacity = "1";
-          glassLayerRef.current.style.maskImage = glassMask;
-          glassLayerRef.current.style.webkitMaskImage = glassMask;
-
-          localBlindsRef.current.style.opacity = "1";
-          localBlindsRef.current.style.transform = `translate3d(calc(${cx.toFixed(2)}vw - 50%), 0, 0)`;
-
-          const mid = (LOCAL_BLADE_COUNT - 1) / 2;
-          for (let i = 0; i < LOCAL_BLADE_COUNT; i++) {
-            const blade = bladeRefs.current[i];
-            if (!blade) continue;
-            const normDist = Math.abs(i - mid) / mid; // 0 at center, 1 at outer edge
-            const scaleX = 0.14 + Math.pow(normDist, 1.25) * 0.82;
-            const rotY = (i - mid) * 2.2 * (1 - normDist * 0.35);
-            blade.style.transform = `scaleX(${scaleX.toFixed(3)}) rotateY(${rotY.toFixed(1)}deg)`;
-          }
         } else {
-          // STATE A: Seamless opaque frosted glass, 0% portrait, 0 visible blades
-          mediaLayerRef.current.style.opacity = "0";
-          glassLayerRef.current.style.opacity = "1";
-          glassLayerRef.current.style.maskImage = "none";
-          glassLayerRef.current.style.webkitMaskImage = "none";
-          localBlindsRef.current.style.opacity = "0";
+          // Default State (0.94 frosted glass) vs Cursor Inside Portrait Area (0 = full reveal)
+          glassLayerRef.current.style.opacity = inPortraitZoneRef.current ? "0" : "0.94";
         }
       }
 
@@ -290,10 +210,6 @@ export function Hero() {
         v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration - 0.002 : 9.983;
       pendingTimeRef.current = Math.min(maxDur, frameIndex / VIDEO_FPS);
       seekVideoToLatest();
-
-      if (needsMoreFrames) {
-        rafRef.current = requestAnimationFrame(applyFrame);
-      }
     };
 
     const scheduleFrame = () => {
@@ -315,21 +231,31 @@ export function Hero() {
     const onPointerMove = (e: MouseEvent) => {
       if (window.matchMedia("(pointer: coarse)").matches) return;
       if (progressRef.current >= 0.15) return;
-      pointerXRef.current = e.clientX / Math.max(1, metricsRef.current.vw);
-      scheduleFrame();
+      const nx = e.clientX / Math.max(1, metricsRef.current.vw);
+      const inside = nx >= PORTRAIT_ZONE_MIN_X && e.clientY <= window.innerHeight;
+      if (inPortraitZoneRef.current !== inside) {
+        inPortraitZoneRef.current = inside;
+        scheduleFrame();
+      }
     };
 
     const onTouch = (e: TouchEvent) => {
       if (progressRef.current >= 0.15) return;
       const t = e.touches[0];
       if (!t) return;
-      pointerXRef.current = t.clientX / Math.max(1, metricsRef.current.vw);
-      scheduleFrame();
+      const nx = t.clientX / Math.max(1, metricsRef.current.vw);
+      const inside = nx >= PORTRAIT_ZONE_MIN_X;
+      if (inPortraitZoneRef.current !== inside) {
+        inPortraitZoneRef.current = inside;
+        scheduleFrame();
+      }
     };
 
     const onPointerLeave = () => {
-      pointerXRef.current = -1;
-      scheduleFrame();
+      if (inPortraitZoneRef.current) {
+        inPortraitZoneRef.current = false;
+        scheduleFrame();
+      }
     };
 
     const onVisChange = () => {
@@ -464,11 +390,11 @@ export function Hero() {
           }}
         />
 
-        {/* LAYER 2: V10 All-Intra 60 FPS Video + Poster (smooth fade on cursor exit) */}
+        {/* LAYER A: Full-Resolution Cinematic Portrait Video (stationary underneath glass) */}
         <div
           ref={mediaLayerRef}
-          style={{ opacity: 0 }}
-          className="pointer-events-none absolute inset-0 z-10 overflow-hidden transition-opacity duration-250 ease-out"
+          style={{ opacity: 1 }}
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
         >
           <Image
             src="/animations/portrait-v8/desktop/frame-0000.webp"
@@ -529,18 +455,19 @@ export function Hero() {
           />
         </div>
 
-        {/* LAYER 3: ONE Continuous Seamless Opaque Frosted-Glass Surface (zero vertical lines!) */}
+        {/* LAYER B: Seamless Frosted-Glass Surface (80-90% opaque default -> 400ms dissolve on hover) */}
         <div
           ref={glassLayerRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-250 ease-out"
+          className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-[420ms] ease-out backdrop-blur-[48px]"
           style={{
+            opacity: 0.94,
             background: [
-              "radial-gradient(58% 68% at 18% 46%, rgba(8, 127, 140, 0.34), transparent 72%)",
-              "radial-gradient(56% 68% at 78% 48%, rgba(244, 117, 53, 0.28), transparent 70%)",
-              "radial-gradient(60% 60% at 50% 50%, rgba(16, 18, 25, 0.48), transparent 80%)",
+              "radial-gradient(58% 68% at 18% 46%, rgba(8, 127, 140, 0.36), transparent 72%)",
+              "radial-gradient(56% 68% at 78% 48%, rgba(244, 117, 53, 0.30), transparent 70%)",
+              "radial-gradient(60% 60% at 50% 50%, rgba(16, 18, 25, 0.52), transparent 80%)",
               "radial-gradient(110% 110% at 50% 50%, transparent 55%, rgba(8, 10, 16, 0.65) 100%)",
-              "rgba(12, 15, 22, 0.88)",
+              "rgba(12, 15, 22, 0.84)",
             ].join(", "),
           }}
         >
@@ -552,36 +479,6 @@ export function Hero() {
                 "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
             }}
           />
-        </div>
-
-        {/* STATE B: 11 Local Vertical Glass Blades (only visible inside cursor interaction zone) */}
-        <div
-          ref={localBlindsRef}
-          aria-hidden="true"
-          className="pointer-events-none fixed md:absolute inset-y-0 left-0 z-25 flex w-[308px] md:w-[418px] transition-opacity duration-250 ease-out"
-          style={{
-            opacity: 0,
-            perspective: "900px",
-            maskImage:
-              "linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%)",
-          }}
-        >
-          {Array.from({ length: LOCAL_BLADE_COUNT }).map((_, i) => (
-            <div
-              key={i}
-              ref={(el) => {
-                bladeRefs.current[i] = el;
-              }}
-              className="h-full flex-1 origin-center border-r border-white/[0.08]"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(16,20,30,0.72) 0%, rgba(10,13,20,0.52) 50%, rgba(16,20,30,0.74) 100%)",
-                boxShadow: "inset 1px 0 0 rgba(255,255,255,0.06)",
-              }}
-            />
-          ))}
         </div>
 
         {/* LAYER 4A: PHASE ONE ENTRANCE */}
