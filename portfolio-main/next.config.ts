@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/videos/portrait_scroll_60fps.mp4",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/animations/portrait-v8/:path*",
         headers: [
           {

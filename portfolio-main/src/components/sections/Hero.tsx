@@ -1,14 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import { Github, Linkedin, Mail, Volume2, Pause, Square, ArrowDown } from "lucide-react";
 import { personalInfo } from "~/data/personal";
-import {
-  PortraitFrameEngine,
-  TOTAL_PORTRAIT_FRAMES,
-  drawPortraitFrame,
-} from "~/lib/portraitFrameEngine";
+
+const TOTAL_SCROLL_FRAMES = 600;
+const VIDEO_FPS = 60;
 
 const CHAPTERS = [
   {
@@ -67,16 +65,14 @@ const INTRO_SPEECH =
 export function Hero() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [stripCount, setStripCount] = useState(44);
-  const [canvasReady, setCanvasReady] = useState(false);
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [speechState, setSpeechState] = useState<"idle" | "playing" | "paused">("idle");
 
   const heroRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const engineRef = useRef<PortraitFrameEngine | null>(null);
-  const lastDrawnFrameRef = useRef<number>(-1);
-  const canvasSizeRef = useRef<{ w: number; h: number; dpr: number }>({ w: 0, h: 0, dpr: 1 });
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const pendingTimeRef = useRef<number>(0);
   const blindsContainerRef = useRef<HTMLDivElement>(null);
   const blindRefs = useRef<(HTMLDivElement | null)[]>([]);
   const entranceRef = useRef<HTMLDivElement>(null);
@@ -103,22 +99,7 @@ export function Hero() {
     const updateRM = () => setReducedMotion(mq.matches);
     const updateSize = () => {
       const w = window.innerWidth;
-      const h = window.innerHeight;
-      setIsMobileViewport(w < 768);
       setStripCount(w >= 1024 ? 44 : w >= 768 ? 28 : 16);
-
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1.5 : 2);
-        const targetW = Math.max(1, Math.round(w * dpr));
-        const targetH = Math.max(1, Math.round(h * dpr));
-        if (canvas.width !== targetW || canvas.height !== targetH) {
-          canvas.width = targetW;
-          canvas.height = targetH;
-          canvasSizeRef.current = { w: targetW, h: targetH, dpr };
-          lastDrawnFrameRef.current = -1;
-        }
-      }
     };
     const t = setTimeout(() => {
       updateRM();
@@ -141,7 +122,7 @@ export function Hero() {
     };
   }, []);
 
-  // Initialize V8 Canvas ImageBitmap frame engine & coordinated rAF scheduler
+  // Coordinated 60 FPS latest-target-wins scroll scrubber + pointer rAF scheduler (zero idle CPU)
   useEffect(() => {
     if (reducedMotion) {
       if (blindsContainerRef.current) {
@@ -163,18 +144,12 @@ export function Hero() {
       return;
     }
 
-    const drawTargetFrame = (targetIdx: number) => {
-      const canvas = canvasRef.current;
-      const engine = engineRef.current;
-      if (!canvas || !engine) return;
-      const ctx = canvas.getContext("2d", { alpha: false });
-      if (!ctx) return;
-
-      const { bitmap, resolvedIndex } = engine.getFrameOrNearest(targetIdx);
-      if (bitmap && resolvedIndex !== lastDrawnFrameRef.current) {
-        drawPortraitFrame(ctx, bitmap, canvas.width, canvas.height);
-        lastDrawnFrameRef.current = resolvedIndex;
-        setCanvasReady((prev) => (prev ? prev : true));
+    const seekVideoToLatest = () => {
+      const v = videoRef.current;
+      if (!v || v.readyState < 2 || videoError) return;
+      const target = pendingTimeRef.current;
+      if (!v.seeking && Math.abs(target - v.currentTime) >= 0.008) {
+        v.currentTime = target;
       }
     };
 
@@ -277,12 +252,16 @@ export function Hero() {
         mainStageRef.current.style.pointerEvents = mainOpacity > 0.2 ? "auto" : "none";
       }
 
-      // Exact Scroll-to-Frame Mapping: frameIndex = clamp(round(p * 239), 0, 239)
-      const targetFrame = Math.min(
-        TOTAL_PORTRAIT_FRAMES - 1,
-        Math.max(0, Math.round(p * (TOTAL_PORTRAIT_FRAMES - 1)))
+      // Exact 600-frame Scroll-to-Time Mapping: frameIndex = clamp(round(p * 599), 0, 599)
+      const frameIndex = Math.min(
+        TOTAL_SCROLL_FRAMES - 1,
+        Math.max(0, Math.round(p * (TOTAL_SCROLL_FRAMES - 1)))
       );
-      drawTargetFrame(targetFrame);
+      const v = videoRef.current;
+      const maxDur =
+        v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration - 0.002 : 9.983;
+      pendingTimeRef.current = Math.min(maxDur, frameIndex / VIDEO_FPS);
+      seekVideoToLatest();
 
       if (needsMoreFrames) {
         rafRef.current = requestAnimationFrame(applyFrame);
@@ -294,23 +273,6 @@ export function Hero() {
         rafRef.current = requestAnimationFrame(applyFrame);
       }
     };
-
-    const engine = new PortraitFrameEngine({
-      isMobile: isMobileViewport,
-      onFrameReady: (loadedIdx) => {
-        const currentTarget = Math.round(
-          progressRef.current * (TOTAL_PORTRAIT_FRAMES - 1)
-        );
-        if (Math.abs(loadedIdx - currentTarget) <= 2 || loadedIdx === 0) {
-          scheduleFrame();
-        }
-      },
-    });
-    engineRef.current = engine;
-    void engine.preloadInitial().then(() => {
-      lastDrawnFrameRef.current = -1;
-      scheduleFrame();
-    });
 
     const onScroll = () => {
       const el = heroRef.current;
@@ -358,6 +320,9 @@ export function Hero() {
     );
     if (heroRef.current) io.observe(heroRef.current);
 
+    const vEl = videoRef.current;
+    vEl?.addEventListener("seeked", seekVideoToLatest);
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("mousemove", onPointerMove, { passive: true });
@@ -367,6 +332,7 @@ export function Hero() {
 
     return () => {
       io.disconnect();
+      vEl?.removeEventListener("seeked", seekVideoToLatest);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onPointerMove);
       document.removeEventListener("mouseleave", onPointerLeave);
@@ -376,10 +342,26 @@ export function Hero() {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;
       }
-      engine.dispose();
-      engineRef.current = null;
     };
-  }, [reducedMotion, isMobileViewport, stripCount]);
+  }, [reducedMotion, videoError, stripCount]);
+
+  const handleVideoReady = useCallback(() => {
+    setVideoReady(true);
+    const v = videoRef.current;
+    if (v && !v.seeking) {
+      try {
+        const frameIndex = Math.min(
+          TOTAL_SCROLL_FRAMES - 1,
+          Math.max(0, Math.round(progressRef.current * (TOTAL_SCROLL_FRAMES - 1)))
+        );
+        const maxDur =
+          Number.isFinite(v.duration) && v.duration > 0 ? v.duration - 0.002 : 9.983;
+        const target = Math.min(maxDur, frameIndex / VIDEO_FPS);
+        pendingTimeRef.current = target;
+        v.currentTime = target;
+      } catch {}
+    }
+  }, []);
 
   const scrollToChapter = (idx: number) => {
     const el = heroRef.current;
@@ -442,7 +424,7 @@ export function Hero() {
           }}
         />
 
-        {/* LAYER 2: V8 Canvas Portrait Sequence + Immediate First-Frame Poster (0% opacity initially!) */}
+        {/* LAYER 2: 60 FPS Scrubbed Video + Immediate First-Frame Poster (0% opacity initially!) */}
         <div
           ref={mediaLayerRef}
           style={{ opacity: 0 }}
@@ -455,17 +437,25 @@ export function Hero() {
             priority
             unoptimized
             sizes="100vw"
-            className={`object-cover object-[58%_14%] select-none ${
-              canvasReady && !reducedMotion ? "opacity-0" : "opacity-100"
+            className={`object-cover object-[62%_14%] md:object-[54%_14%] select-none ${
+              videoReady && !reducedMotion && !videoError ? "opacity-0" : "opacity-100"
             }`}
           />
 
-          {!reducedMotion && (
-            <canvas
-              ref={canvasRef}
+          {!reducedMotion && !videoError && (
+            <video
+              ref={videoRef}
+              src="/videos/portrait_scroll_60fps.mp4"
+              poster="/animations/portrait-v8/desktop/frame-0000.webp"
+              muted
+              playsInline
+              preload="auto"
+              onCanPlay={handleVideoReady}
+              onLoadedData={handleVideoReady}
+              onError={() => setVideoError(true)}
               aria-hidden="true"
-              className={`h-full w-full block select-none ${
-                canvasReady ? "opacity-100" : "opacity-0"
+              className={`h-full w-full object-cover object-[62%_14%] md:object-[54%_14%] select-none ${
+                videoReady ? "opacity-100" : "opacity-0"
               }`}
             />
           )}
