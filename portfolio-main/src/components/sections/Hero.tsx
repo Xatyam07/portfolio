@@ -1,9 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { Github, Linkedin, Mail, Volume2, Pause, Square, ArrowDown } from "lucide-react";
 import { personalInfo } from "~/data/personal";
+import {
+  PortraitFrameEngine,
+  TOTAL_PORTRAIT_FRAMES,
+  drawPortraitFrame,
+} from "~/lib/portraitFrameEngine";
 
 const CHAPTERS = [
   {
@@ -14,21 +19,21 @@ const CHAPTERS = [
     headline: "From architecture to production.",
     description:
       "I build complete applications, connecting thoughtful interfaces with reliable APIs, databases and deployment workflows.",
-    scrollMid: 0.29,
-    copperGlow: "rgba(244, 119, 54, 0.22)",
-    blueGlow: "rgba(18, 59, 80, 0.36)",
+    scrollMid: 0.19,
+    copperGlow: "rgba(244, 119, 54, 0.24)",
+    blueGlow: "rgba(18, 104, 134, 0.34)",
   },
   {
     id: "02",
     tag: "#02",
-    shortLabel: "AI Systems",
-    label: "AI Systems",
+    shortLabel: "Artificial Intelligence",
+    label: "Artificial Intelligence",
     headline: "Intelligence with purpose.",
     description:
-      "I develop intelligent applications that combine machine learning, automation and practical problem-solving to create meaningful digital experiences.",
-    scrollMid: 0.47,
-    copperGlow: "rgba(244, 119, 54, 0.16)",
-    blueGlow: "rgba(18, 59, 80, 0.44)",
+      "I develop intelligent applications that turn complex information into meaningful digital experiences.",
+    scrollMid: 0.4,
+    copperGlow: "rgba(244, 119, 54, 0.18)",
+    blueGlow: "rgba(18, 104, 134, 0.42)",
   },
   {
     id: "03",
@@ -37,10 +42,10 @@ const CHAPTERS = [
     label: "Cybersecurity",
     headline: "Security built into the system.",
     description:
-      "I approach software development with secure architecture, authentication, threat awareness and responsible engineering practices.",
-    scrollMid: 0.65,
+      "I approach software engineering with authentication, secure architecture and responsible data handling in mind.",
+    scrollMid: 0.6,
     copperGlow: "rgba(244, 119, 54, 0.26)",
-    blueGlow: "rgba(18, 59, 80, 0.3)",
+    blueGlow: "rgba(18, 104, 134, 0.28)",
   },
   {
     id: "04",
@@ -49,10 +54,10 @@ const CHAPTERS = [
     label: "Cloud & Real-Time Systems",
     headline: "Connected. Responsive. Reliable.",
     description:
-      "I build cloud-connected applications with real-time communication, responsive infrastructure and dependable deployment workflows.",
-    scrollMid: 0.83,
-    copperGlow: "rgba(244, 119, 54, 0.2)",
-    blueGlow: "rgba(18, 59, 80, 0.4)",
+      "I build cloud-connected applications with real-time communication and dependable backend services.",
+    scrollMid: 0.82,
+    copperGlow: "rgba(244, 119, 54, 0.22)",
+    blueGlow: "rgba(18, 104, 134, 0.38)",
   },
 ] as const;
 
@@ -62,13 +67,16 @@ const INTRO_SPEECH =
 export function Hero() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [stripCount, setStripCount] = useState(44);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoError, setVideoError] = useState(false);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [speechState, setSpeechState] = useState<"idle" | "playing" | "paused">("idle");
 
   const heroRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef<PortraitFrameEngine | null>(null);
+  const lastDrawnFrameRef = useRef<number>(-1);
+  const canvasSizeRef = useRef<{ w: number; h: number; dpr: number }>({ w: 0, h: 0, dpr: 1 });
   const blindsContainerRef = useRef<HTMLDivElement>(null);
   const blindRefs = useRef<(HTMLDivElement | null)[]>([]);
   const entranceRef = useRef<HTMLDivElement>(null);
@@ -95,7 +103,22 @@ export function Hero() {
     const updateRM = () => setReducedMotion(mq.matches);
     const updateSize = () => {
       const w = window.innerWidth;
+      const h = window.innerHeight;
+      setIsMobileViewport(w < 768);
       setStripCount(w >= 1024 ? 44 : w >= 768 ? 28 : 16);
+
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1.5 : 2);
+        const targetW = Math.max(1, Math.round(w * dpr));
+        const targetH = Math.max(1, Math.round(h * dpr));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          canvasSizeRef.current = { w: targetW, h: targetH, dpr };
+          lastDrawnFrameRef.current = -1;
+        }
+      }
     };
     const t = setTimeout(() => {
       updateRM();
@@ -118,7 +141,7 @@ export function Hero() {
     };
   }, []);
 
-  // Coordinated scroll + pointer rAF scheduler (zero idle CPU)
+  // Initialize V8 Canvas ImageBitmap frame engine & coordinated rAF scheduler
   useEffect(() => {
     if (reducedMotion) {
       if (blindsContainerRef.current) {
@@ -140,6 +163,21 @@ export function Hero() {
       return;
     }
 
+    const drawTargetFrame = (targetIdx: number) => {
+      const canvas = canvasRef.current;
+      const engine = engineRef.current;
+      if (!canvas || !engine) return;
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) return;
+
+      const { bitmap, resolvedIndex } = engine.getFrameOrNearest(targetIdx);
+      if (bitmap && resolvedIndex !== lastDrawnFrameRef.current) {
+        drawPortraitFrame(ctx, bitmap, canvas.width, canvas.height);
+        lastDrawnFrameRef.current = resolvedIndex;
+        setCanvasReady((prev) => (prev ? prev : true));
+      }
+    };
+
     const applyFrame = () => {
       rafRef.current = 0;
       if (!inViewRef.current || document.hidden) return;
@@ -155,25 +193,27 @@ export function Hero() {
       } else {
         const dx = pointerXRef.current - smoothPointerXRef.current;
         if (Math.abs(dx) > 0.002) {
-          smoothPointerXRef.current += dx * 0.22;
+          smoothPointerXRef.current += dx * 0.24;
           needsMoreFrames = true;
         } else {
           smoothPointerXRef.current = pointerXRef.current;
         }
       }
 
-      const blindsOpen = Math.min(1, Math.max(0, p / 0.18));
-      const entranceOpacity = Math.max(0, 1 - p / 0.14);
-      const mainOpacity = Math.min(1, Math.max(0, (p - 0.1) / 0.1));
-      const exitOpacity = p > 0.92 ? Math.max(0.2, 1 - (p - 0.92) / 0.08) : 1;
-      const scrollPortraitReveal = Math.min(1, Math.max(0, p / 0.16));
+      // Coordinated timeline:
+      // 0-8%: vertical glass opening + entrance fade
+      // 8-30%: Ch 01, 30-50%: Ch 02, 50-70%: Ch 03, 70-95%: Ch 04, 95-100%: exit
+      const blindsOpen = Math.min(1, Math.max(0, p / 0.08));
+      const entranceOpacity = Math.max(0, 1 - p / 0.08);
+      const mainOpacity = Math.min(1, Math.max(0, (p - 0.05) / 0.08));
+      const exitOpacity = p > 0.95 ? Math.max(0.2, 1 - (p - 0.95) / 0.05) : 1;
+      const scrollPortraitReveal = Math.min(1, Math.max(0, p / 0.08));
 
       // LAYER 2: Independent Portrait Reveal Mask (0% visible initially, X-only vertical strips)
       if (mediaLayerRef.current) {
         const px = smoothPointerXRef.current;
 
-        if (scrollPortraitReveal > 0.02) {
-          // Scroll-controlled full-height reveal
+        if (scrollPortraitReveal > 0.01) {
           const mask =
             scrollPortraitReveal >= 0.9
               ? "none"
@@ -184,7 +224,6 @@ export function Hero() {
           mediaLayerRef.current.style.maskImage = mask;
           mediaLayerRef.current.style.webkitMaskImage = mask;
         } else if (px >= 0) {
-          // Full-height vertical glassmorphism strip reveal driven strictly by cursor X
           const leftPct = Math.max(0, px * 100 - 11).toFixed(2);
           const midLeftPct = Math.max(0, px * 100 - 4).toFixed(2);
           const centerPct = (px * 100).toFixed(2);
@@ -195,7 +234,6 @@ export function Hero() {
           mediaLayerRef.current.style.maskImage = mask;
           mediaLayerRef.current.style.webkitMaskImage = mask;
         } else {
-          // 100% hidden initially and when cursor exits
           mediaLayerRef.current.style.opacity = "0";
         }
       }
@@ -204,7 +242,7 @@ export function Hero() {
       if (blindsContainerRef.current) {
         const visible = blindsOpen < 0.99;
         blindsContainerRef.current.style.opacity = visible
-          ? String(1 - Math.max(0, (blindsOpen - 0.82) / 0.18))
+          ? String(1 - Math.max(0, (blindsOpen - 0.8) / 0.2))
           : "0";
       }
 
@@ -230,7 +268,7 @@ export function Hero() {
 
       if (entranceRef.current) {
         entranceRef.current.style.opacity = String(entranceOpacity);
-        entranceRef.current.style.transform = `translate3d(0, ${(-p * 120).toFixed(1)}px, 0)`;
+        entranceRef.current.style.transform = `translate3d(0, ${(-p * 140).toFixed(1)}px, 0)`;
         entranceRef.current.style.pointerEvents = entranceOpacity > 0.1 ? "auto" : "none";
       }
 
@@ -239,21 +277,12 @@ export function Hero() {
         mainStageRef.current.style.pointerEvents = mainOpacity > 0.2 ? "auto" : "none";
       }
 
-      // Scroll-scrubbed video head rotation
-      const v = videoRef.current;
-      if (v && v.readyState >= 2 && !videoError && p >= 0.14) {
-        const videoProg = Math.min(1, Math.max(0, (p - 0.16) / 0.78));
-        const duration =
-          Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 8;
-        const desired = videoProg * (duration - 0.15);
-        const diff = desired - v.currentTime;
-        if (Math.abs(diff) > 0.03) {
-          if (!v.seeking) {
-            v.currentTime = v.currentTime + diff * 0.26;
-          }
-          needsMoreFrames = true;
-        }
-      }
+      // Exact Scroll-to-Frame Mapping: frameIndex = clamp(round(p * 239), 0, 239)
+      const targetFrame = Math.min(
+        TOTAL_PORTRAIT_FRAMES - 1,
+        Math.max(0, Math.round(p * (TOTAL_PORTRAIT_FRAMES - 1)))
+      );
+      drawTargetFrame(targetFrame);
 
       if (needsMoreFrames) {
         rafRef.current = requestAnimationFrame(applyFrame);
@@ -266,6 +295,23 @@ export function Hero() {
       }
     };
 
+    const engine = new PortraitFrameEngine({
+      isMobile: isMobileViewport,
+      onFrameReady: (loadedIdx) => {
+        const currentTarget = Math.round(
+          progressRef.current * (TOTAL_PORTRAIT_FRAMES - 1)
+        );
+        if (Math.abs(loadedIdx - currentTarget) <= 2 || loadedIdx === 0) {
+          scheduleFrame();
+        }
+      },
+    });
+    engineRef.current = engine;
+    void engine.preloadInitial().then(() => {
+      lastDrawnFrameRef.current = -1;
+      scheduleFrame();
+    });
+
     const onScroll = () => {
       const el = heroRef.current;
       if (!el) return;
@@ -274,14 +320,14 @@ export function Hero() {
       const p = Math.min(1, Math.max(0, -rect.top / range));
       progressRef.current = p;
 
-      const idx = p < 0.38 ? 0 : p < 0.56 ? 1 : p < 0.74 ? 2 : 3;
+      const idx = p < 0.3 ? 0 : p < 0.5 ? 1 : p < 0.7 ? 2 : 3;
       setActiveIdx((prev) => (prev === idx ? prev : idx));
       scheduleFrame();
     };
 
     const onPointerMove = (e: MouseEvent) => {
       if (window.matchMedia("(pointer: coarse)").matches) return;
-      if (progressRef.current >= 0.18) return;
+      if (progressRef.current >= 0.08) return;
       pointerXRef.current = e.clientX / Math.max(1, window.innerWidth);
       scheduleFrame();
     };
@@ -330,21 +376,10 @@ export function Hero() {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;
       }
+      engine.dispose();
+      engineRef.current = null;
     };
-  }, [reducedMotion, videoError, stripCount]);
-
-  const handleVideoReady = useCallback(() => {
-    setVideoReady(true);
-    const v = videoRef.current;
-    if (v && !v.seeking) {
-      try {
-        const videoProg = Math.min(1, Math.max(0, (progressRef.current - 0.16) / 0.78));
-        const duration =
-          Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 8;
-        v.currentTime = videoProg * (duration - 0.15);
-      } catch {}
-    }
-  }, []);
+  }, [reducedMotion, isMobileViewport, stripCount]);
 
   const scrollToChapter = (idx: number) => {
     const el = heroRef.current;
@@ -397,84 +432,70 @@ export function Hero() {
     >
       {/* PINNED 100svh CINEMATIC STAGE */}
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex flex-col justify-between">
-        {/* LAYER 1: Atmospheric Background Lighting (always visible through translucent glass) */}
+        {/* LAYER 1: Bright Cinematic Atmospheric Background (teal-blue & copper-orange) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             background:
-              "radial-gradient(62% 72% at 72% 48%, rgba(244, 119, 54, 0.22), transparent 66%), radial-gradient(60% 70% at 22% 44%, rgba(18, 59, 80, 0.44), transparent 70%), #0D0D10",
+              "radial-gradient(64% 74% at 72% 48%, rgba(244, 119, 54, 0.24), transparent 66%), radial-gradient(62% 72% at 22% 44%, rgba(18, 104, 134, 0.36), transparent 70%), radial-gradient(50% 60% at 50% 50%, rgba(16, 29, 53, 0.5), transparent 80%), #0D0D10",
           }}
         />
 
-        {/* LAYER 2: Authentic Portrait & Video with Independent Reveal Mask (0% opacity initially!) */}
+        {/* LAYER 2: V8 Canvas Portrait Sequence + Immediate First-Frame Poster (0% opacity initially!) */}
         <div
           ref={mediaLayerRef}
           style={{ opacity: 0 }}
           className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
         >
           <Image
-            src="/profile/hero-cinematic-v5.webp"
+            src="/animations/portrait-v8/desktop/frame-0000.webp"
             alt="Satyam Mishra"
             fill
             priority
+            unoptimized
             sizes="100vw"
-            className={`object-cover object-[58%_18%] transition-opacity duration-500 select-none ${
-              videoReady && !reducedMotion && !videoError ? "opacity-0" : "opacity-100"
+            className={`object-cover object-[58%_14%] select-none ${
+              canvasReady && !reducedMotion ? "opacity-0" : "opacity-100"
             }`}
           />
 
-          {!reducedMotion && !videoError && (
-            <video
-              ref={videoRef}
-              src="/videos/hero-cinematic-v6.mp4"
-              poster="/profile/hero-cinematic-v5.webp"
-              muted
-              playsInline
-              preload="metadata"
-              onCanPlay={handleVideoReady}
-              onLoadedData={handleVideoReady}
-              onError={() => setVideoError(true)}
+          {!reducedMotion && (
+            <canvas
+              ref={canvasRef}
               aria-hidden="true"
-              className={`h-full w-full object-cover object-[56%_18%] md:object-[60%_16%] transition-opacity duration-500 select-none ${
-                videoReady ? "opacity-100" : "opacity-0"
+              className={`h-full w-full block select-none ${
+                canvasReady ? "opacity-100" : "opacity-0"
               }`}
             />
           )}
 
+          {/* Subtle left typography readability gradient without darkening face/hair */}
           <div
             aria-hidden="true"
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(90deg, #0D0D10 0%, rgba(13,13,16,0.85) 28%, rgba(13,13,16,0.28) 56%, rgba(13,13,16,0.42) 100%)",
+                "linear-gradient(90deg, rgba(13,13,16,0.72) 0%, rgba(13,13,16,0.34) 26%, transparent 50%)",
             }}
           />
 
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(240px circle at 95% 91%, #0D0D10 0%, rgba(13,13,16,0.9) 42%, transparent 100%)",
-            }}
-          />
-
+          {/* Bright chapter-aware teal & copper atmosphere */}
           <div
             aria-hidden="true"
             className="absolute inset-0 transition-opacity duration-500"
             style={{
-              background: `radial-gradient(55% 65% at 65% 45%, ${chapter.copperGlow}, transparent 68%), radial-gradient(55% 65% at 25% 50%, ${chapter.blueGlow}, transparent 72%)`,
+              background: `radial-gradient(55% 65% at 68% 45%, ${chapter.copperGlow}, transparent 68%), radial-gradient(55% 65% at 22% 48%, ${chapter.blueGlow}, transparent 72%)`,
             }}
           />
 
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0D0D10]/85 to-transparent"
+            className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0D0D10]/70 to-transparent"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/80 to-transparent"
+            className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/65 to-transparent"
           />
         </div>
 
@@ -519,9 +540,9 @@ export function Hero() {
               </span>
             </h1>
 
-            <div className="max-w-xl space-y-2 text-sm sm:text-base leading-relaxed text-[#A4A3A8]">
+            <div className="max-w-xl space-y-2 text-sm sm:text-base leading-relaxed text-[#F5F3EA]/80">
               <p>
-                I build intelligent software, scalable platforms and secure
+                Building intelligent software, secure systems and real-world
                 digital experiences.
               </p>
               <p className="font-mono text-xs text-[#F47736]/90">
