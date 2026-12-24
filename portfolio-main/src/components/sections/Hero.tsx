@@ -64,7 +64,6 @@ const INTRO_SPEECH =
 
 export function Hero() {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [stripCount, setStripCount] = useState(44);
   const [videoReady, setVideoReady] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -73,8 +72,7 @@ export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const pendingTimeRef = useRef<number>(0);
-  const blindsContainerRef = useRef<HTMLDivElement>(null);
-  const blindRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const glassLayerRef = useRef<HTMLDivElement>(null);
   const entranceRef = useRef<HTMLDivElement>(null);
   const mainStageRef = useRef<HTMLDivElement>(null);
   const mediaLayerRef = useRef<HTMLDivElement>(null);
@@ -82,6 +80,11 @@ export function Hero() {
   const progressRef = useRef<number>(0);
   const pointerXRef = useRef<number>(-1);
   const smoothPointerXRef = useRef<number>(-1);
+  const metricsRef = useRef<{ top: number; range: number; vw: number }>({
+    top: 0,
+    range: 1,
+    vw: 1440,
+  });
   const inViewRef = useRef<boolean>(true);
   const rafRef = useRef<number>(0);
 
@@ -97,20 +100,31 @@ export function Hero() {
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateRM = () => setReducedMotion(mq.matches);
-    const updateSize = () => {
-      const w = window.innerWidth;
-      setStripCount(w >= 1024 ? 44 : w >= 768 ? 28 : 16);
+    const updateMetrics = () => {
+      const el = heroRef.current;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (el) {
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        const range = Math.max(1, el.offsetHeight - vh);
+        metricsRef.current = { top, range, vw };
+      } else {
+        metricsRef.current.vw = vw;
+      }
     };
     const t = setTimeout(() => {
       updateRM();
-      updateSize();
+      updateMetrics();
     }, 0);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateMetrics) : null;
+    if (ro && heroRef.current) ro.observe(heroRef.current);
     mq.addEventListener("change", updateRM);
-    window.addEventListener("resize", updateSize, { passive: true });
+    window.addEventListener("resize", updateMetrics, { passive: true });
     return () => {
       clearTimeout(t);
+      ro?.disconnect();
       mq.removeEventListener("change", updateRM);
-      window.removeEventListener("resize", updateSize);
+      window.removeEventListener("resize", updateMetrics);
     };
   }, []);
 
@@ -122,11 +136,11 @@ export function Hero() {
     };
   }, []);
 
-  // Coordinated 60 FPS latest-target-wins scroll scrubber + pointer rAF scheduler (zero idle CPU)
+  // Coordinated V10 60 FPS all-intra scrubber + seamless glass reveal scheduler
   useEffect(() => {
     if (reducedMotion) {
-      if (blindsContainerRef.current) {
-        blindsContainerRef.current.style.opacity = "0";
+      if (glassLayerRef.current) {
+        glassLayerRef.current.style.opacity = "0";
       }
       if (mediaLayerRef.current) {
         mediaLayerRef.current.style.opacity = "1";
@@ -167,8 +181,8 @@ export function Hero() {
         smoothPointerXRef.current = pointerXRef.current;
       } else {
         const dx = pointerXRef.current - smoothPointerXRef.current;
-        if (Math.abs(dx) > 0.002) {
-          smoothPointerXRef.current += dx * 0.24;
+        if (Math.abs(dx) > 0.0015) {
+          smoothPointerXRef.current += dx * 0.28;
           needsMoreFrames = true;
         } else {
           smoothPointerXRef.current = pointerXRef.current;
@@ -176,68 +190,60 @@ export function Hero() {
       }
 
       // Coordinated timeline:
-      // 0-8%: vertical glass opening + entrance fade
+      // 0-8%: seamless frosted glass dissolves + entrance fades
       // 8-30%: Ch 01, 30-50%: Ch 02, 50-70%: Ch 03, 70-95%: Ch 04, 95-100%: exit
-      const blindsOpen = Math.min(1, Math.max(0, p / 0.08));
+      const glassFade = Math.min(1, Math.max(0, p / 0.08));
       const entranceOpacity = Math.max(0, 1 - p / 0.08);
       const mainOpacity = Math.min(1, Math.max(0, (p - 0.05) / 0.08));
       const exitOpacity = p > 0.95 ? Math.max(0.2, 1 - (p - 0.95) / 0.05) : 1;
       const scrollPortraitReveal = Math.min(1, Math.max(0, p / 0.08));
 
-      // LAYER 2: Independent Portrait Reveal Mask (0% visible initially, X-only vertical strips)
-      if (mediaLayerRef.current) {
-        const px = smoothPointerXRef.current;
+      // Responsive horizontal reveal geometry (~320px clear center, ~150px feathered edges on desktop)
+      const vw = Math.max(360, metricsRef.current.vw);
+      const clearHalfPct = (Math.min(175, Math.max(95, vw * 0.115)) / vw) * 100;
+      const featherPct = (Math.min(165, Math.max(75, vw * 0.105)) / vw) * 100;
 
+      // LAYER 2 & LAYER 3: Seamless Continuous Full-Height Horizontal Mask (X-only)
+      const px = smoothPointerXRef.current;
+      if (mediaLayerRef.current && glassLayerRef.current) {
         if (scrollPortraitReveal > 0.01) {
-          const mask =
+          const revealMask =
             scrollPortraitReveal >= 0.9
               ? "none"
               : `linear-gradient(90deg, rgba(0,0,0,${scrollPortraitReveal.toFixed(3)}) 0%, rgba(0,0,0,${Math.min(1, scrollPortraitReveal * 1.25).toFixed(3)}) 58%, rgba(0,0,0,${scrollPortraitReveal.toFixed(3)}) 100%)`;
           mediaLayerRef.current.style.opacity = String(
             Math.min(1, scrollPortraitReveal * 1.15) * exitOpacity
           );
-          mediaLayerRef.current.style.maskImage = mask;
-          mediaLayerRef.current.style.webkitMaskImage = mask;
+          mediaLayerRef.current.style.maskImage = revealMask;
+          mediaLayerRef.current.style.webkitMaskImage = revealMask;
+
+          glassLayerRef.current.style.opacity = String(Math.max(0, 1 - glassFade));
+          glassLayerRef.current.style.maskImage = "none";
+          glassLayerRef.current.style.webkitMaskImage = "none";
         } else if (px >= 0) {
-          const leftPct = Math.max(0, px * 100 - 11).toFixed(2);
-          const midLeftPct = Math.max(0, px * 100 - 4).toFixed(2);
-          const centerPct = (px * 100).toFixed(2);
-          const midRightPct = Math.min(100, px * 100 + 4).toFixed(2);
-          const rightPct = Math.min(100, px * 100 + 11).toFixed(2);
-          const mask = `linear-gradient(90deg, transparent 0%, transparent ${leftPct}%, rgba(0,0,0,0.55) ${midLeftPct}%, #000 ${centerPct}%, rgba(0,0,0,0.55) ${midRightPct}%, transparent ${rightPct}%, transparent 100%)`;
+          const cx = px * 100;
+          const oL = Math.max(0, cx - clearHalfPct - featherPct).toFixed(2);
+          const iL = Math.max(0, cx - clearHalfPct).toFixed(2);
+          const iR = Math.min(100, cx + clearHalfPct).toFixed(2);
+          const oR = Math.min(100, cx + clearHalfPct + featherPct).toFixed(2);
+
+          // Portrait visible inside clear center, feathered smoothly outward
+          const portraitMask = `linear-gradient(90deg, transparent 0%, transparent ${oL}%, #000 ${iL}%, #000 ${iR}%, transparent ${oR}%, transparent 100%)`;
           mediaLayerRef.current.style.opacity = "1";
-          mediaLayerRef.current.style.maskImage = mask;
-          mediaLayerRef.current.style.webkitMaskImage = mask;
+          mediaLayerRef.current.style.maskImage = portraitMask;
+          mediaLayerRef.current.style.webkitMaskImage = portraitMask;
+
+          // Seamless frosted glass parts inversely over the exact same horizontal band
+          const glassMask = `linear-gradient(90deg, #000 0%, #000 ${oL}%, transparent ${iL}%, transparent ${iR}%, #000 ${oR}%, #000 100%)`;
+          glassLayerRef.current.style.opacity = "1";
+          glassLayerRef.current.style.maskImage = glassMask;
+          glassLayerRef.current.style.webkitMaskImage = glassMask;
         } else {
+          // 100% concealed portrait behind seamless opaque frosted glass
           mediaLayerRef.current.style.opacity = "0";
-        }
-      }
-
-      // LAYER 3: Translucent Glassmorphism Blinds
-      if (blindsContainerRef.current) {
-        const visible = blindsOpen < 0.99;
-        blindsContainerRef.current.style.opacity = visible
-          ? String(1 - Math.max(0, (blindsOpen - 0.8) / 0.2))
-          : "0";
-      }
-
-      if (blindsOpen < 0.99) {
-        const px = smoothPointerXRef.current;
-        const radius = 0.15;
-        for (let i = 0; i < stripCount; i++) {
-          const strip = blindRefs.current[i];
-          if (!strip) continue;
-          const center = (i + 0.5) / stripCount;
-          let prox = 0;
-          if (px >= 0) {
-            const dist = Math.abs(center - px);
-            if (dist < radius) {
-              prox = Math.pow(1 - dist / radius, 1.5) * 0.72;
-            }
-          }
-          const openAmount = Math.min(1, blindsOpen + prox * (1 - blindsOpen));
-          const scaleX = Math.max(0, 0.96 - openAmount * 0.96);
-          strip.style.transform = `scaleX(${scaleX.toFixed(3)})`;
+          glassLayerRef.current.style.opacity = "1";
+          glassLayerRef.current.style.maskImage = "none";
+          glassLayerRef.current.style.webkitMaskImage = "none";
         }
       }
 
@@ -275,11 +281,8 @@ export function Hero() {
     };
 
     const onScroll = () => {
-      const el = heroRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const range = Math.max(1, el.offsetHeight - window.innerHeight);
-      const p = Math.min(1, Math.max(0, -rect.top / range));
+      const { top, range } = metricsRef.current;
+      const p = Math.min(1, Math.max(0, (window.scrollY - top) / range));
       progressRef.current = p;
 
       const idx = p < 0.3 ? 0 : p < 0.5 ? 1 : p < 0.7 ? 2 : 3;
@@ -290,7 +293,7 @@ export function Hero() {
     const onPointerMove = (e: MouseEvent) => {
       if (window.matchMedia("(pointer: coarse)").matches) return;
       if (progressRef.current >= 0.08) return;
-      pointerXRef.current = e.clientX / Math.max(1, window.innerWidth);
+      pointerXRef.current = e.clientX / Math.max(1, metricsRef.current.vw);
       scheduleFrame();
     };
 
@@ -343,7 +346,7 @@ export function Hero() {
         rafRef.current = 0;
       }
     };
-  }, [reducedMotion, videoError, stripCount]);
+  }, [reducedMotion, videoError]);
 
   const handleVideoReady = useCallback(() => {
     setVideoReady(true);
@@ -424,11 +427,11 @@ export function Hero() {
           }}
         />
 
-        {/* LAYER 2: 60 FPS Scrubbed Video + Immediate First-Frame Poster (0% opacity initially!) */}
+        {/* LAYER 2: V10 All-Intra 60 FPS Video + Poster (smooth fade on cursor exit) */}
         <div
           ref={mediaLayerRef}
           style={{ opacity: 0 }}
-          className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden transition-opacity duration-250 ease-out"
         >
           <Image
             src="/animations/portrait-v8/desktop/frame-0000.webp"
@@ -445,7 +448,7 @@ export function Hero() {
           {!reducedMotion && !videoError && (
             <video
               ref={videoRef}
-              src="/videos/portrait_scroll_60fps.mp4"
+              src="/videos/portrait_scroll_60fps_v10.mp4"
               poster="/animations/portrait-v8/desktop/frame-0000.webp"
               muted
               playsInline
@@ -466,7 +469,7 @@ export function Hero() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(90deg, rgba(13,13,16,0.72) 0%, rgba(13,13,16,0.34) 26%, transparent 50%)",
+                "linear-gradient(90deg, rgba(8,10,16,0.70) 0%, rgba(8,10,16,0.30) 26%, transparent 48%)",
             }}
           />
 
@@ -481,35 +484,37 @@ export function Hero() {
 
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0D0D10]/70 to-transparent"
+            className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#080A10]/70 to-transparent"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/65 to-transparent"
+            className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#080A10] via-[#080A10]/65 to-transparent"
           />
         </div>
 
-        {/* LAYER 3: Translucent Smoked-Glassmorphism Vertical Blinds (lightweight GPU transforms) */}
+        {/* LAYER 3: ONE Continuous Seamless Opaque Frosted-Glass Surface (zero vertical lines!) */}
         <div
-          ref={blindsContainerRef}
+          ref={glassLayerRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 flex"
+          className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-250 ease-out"
+          style={{
+            background: [
+              "radial-gradient(58% 68% at 18% 46%, rgba(8, 127, 140, 0.34), transparent 72%)",
+              "radial-gradient(56% 68% at 78% 48%, rgba(244, 117, 53, 0.28), transparent 70%)",
+              "radial-gradient(60% 60% at 50% 50%, rgba(16, 18, 25, 0.48), transparent 80%)",
+              "radial-gradient(110% 110% at 50% 50%, transparent 55%, rgba(8, 10, 16, 0.65) 100%)",
+              "rgba(12, 15, 22, 0.88)",
+            ].join(", "),
+          }}
         >
-          {Array.from({ length: stripCount }).map((_, i) => (
-            <div
-              key={i}
-              ref={(el) => {
-                blindRefs.current[i] = el;
-              }}
-              className="h-full flex-1 origin-center border-r border-[#F4F2EA]/[0.06]"
-              style={{
-                transform: "scaleX(0.96)",
-                background:
-                  "linear-gradient(180deg, rgba(16,18,26,0.62) 0%, rgba(12,13,19,0.44) 50%, rgba(16,18,26,0.64) 100%)",
-                boxShadow: "inset 1px 0 0 rgba(255,255,255,0.03)",
-              }}
-            />
-          ))}
+          {/* Subtle fine satin-glass grain */}
+          <div
+            className="absolute inset-0 opacity-[0.035]"
+            style={{
+              backgroundImage:
+                "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+            }}
+          />
         </div>
 
         {/* LAYER 4A: PHASE ONE ENTRANCE */}
