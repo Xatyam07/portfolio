@@ -7,6 +7,7 @@ import { personalInfo } from "~/data/personal";
 
 const TOTAL_SCROLL_FRAMES = 600;
 const VIDEO_FPS = 60;
+const PORTRAIT_ZONE_MIN_X = 0.36;
 
 const CHAPTERS = [
   {
@@ -78,8 +79,7 @@ export function Hero() {
   const mediaLayerRef = useRef<HTMLDivElement>(null);
 
   const progressRef = useRef<number>(0);
-  const pointerXRef = useRef<number>(-1);
-  const smoothPointerXRef = useRef<number>(-1);
+  const inPortraitZoneRef = useRef<boolean>(false);
   const metricsRef = useRef<{ top: number; range: number; vw: number }>({
     top: 0,
     range: 1,
@@ -136,7 +136,7 @@ export function Hero() {
     };
   }, []);
 
-  // Coordinated V10 60 FPS all-intra scrubber + seamless glass reveal scheduler
+  // Coordinated V11 60 FPS all-intra scrubber + two-state frosted glass -> full portrait reveal
   useEffect(() => {
     if (reducedMotion) {
       if (glassLayerRef.current) {
@@ -144,8 +144,6 @@ export function Hero() {
       }
       if (mediaLayerRef.current) {
         mediaLayerRef.current.style.opacity = "1";
-        mediaLayerRef.current.style.maskImage = "none";
-        mediaLayerRef.current.style.webkitMaskImage = "none";
       }
       if (entranceRef.current) {
         entranceRef.current.style.opacity = "0";
@@ -172,78 +170,22 @@ export function Hero() {
       if (!inViewRef.current || document.hidden) return;
 
       const p = progressRef.current;
-      let needsMoreFrames = false;
-
-      // Smooth horizontal-only (X) pointer interpolation
-      if (pointerXRef.current < 0) {
-        smoothPointerXRef.current = -1;
-      } else if (smoothPointerXRef.current < 0) {
-        smoothPointerXRef.current = pointerXRef.current;
-      } else {
-        const dx = pointerXRef.current - smoothPointerXRef.current;
-        if (Math.abs(dx) > 0.0015) {
-          smoothPointerXRef.current += dx * 0.28;
-          needsMoreFrames = true;
-        } else {
-          smoothPointerXRef.current = pointerXRef.current;
-        }
-      }
-
-      // Coordinated timeline:
-      // 0-8%: seamless frosted glass dissolves + entrance fades
-      // 8-30%: Ch 01, 30-50%: Ch 02, 50-70%: Ch 03, 70-95%: Ch 04, 95-100%: exit
-      const glassFade = Math.min(1, Math.max(0, p / 0.08));
-      const entranceOpacity = Math.max(0, 1 - p / 0.08);
-      const mainOpacity = Math.min(1, Math.max(0, (p - 0.05) / 0.08));
+      const scrollReveal = Math.min(1, Math.max(0, p / 0.15));
+      const entranceOpacity = Math.max(0, 1 - p / 0.14);
+      const mainOpacity = Math.min(1, Math.max(0, (p - 0.1) / 0.1));
       const exitOpacity = p > 0.95 ? Math.max(0.2, 1 - (p - 0.95) / 0.05) : 1;
-      const scrollPortraitReveal = Math.min(1, Math.max(0, p / 0.08));
 
-      // Responsive horizontal reveal geometry (~320px clear center, ~150px feathered edges on desktop)
-      const vw = Math.max(360, metricsRef.current.vw);
-      const clearHalfPct = (Math.min(175, Math.max(95, vw * 0.115)) / vw) * 100;
-      const featherPct = (Math.min(165, Math.max(75, vw * 0.105)) / vw) * 100;
-
-      // LAYER 2 & LAYER 3: Seamless Continuous Full-Height Horizontal Mask (X-only)
-      const px = smoothPointerXRef.current;
       if (mediaLayerRef.current && glassLayerRef.current) {
-        if (scrollPortraitReveal > 0.01) {
-          const revealMask =
-            scrollPortraitReveal >= 0.9
-              ? "none"
-              : `linear-gradient(90deg, rgba(0,0,0,${scrollPortraitReveal.toFixed(3)}) 0%, rgba(0,0,0,${Math.min(1, scrollPortraitReveal * 1.25).toFixed(3)}) 58%, rgba(0,0,0,${scrollPortraitReveal.toFixed(3)}) 100%)`;
-          mediaLayerRef.current.style.opacity = String(
-            Math.min(1, scrollPortraitReveal * 1.15) * exitOpacity
+        mediaLayerRef.current.style.opacity = String(exitOpacity);
+
+        if (scrollReveal > 0.01) {
+          // Scroll interaction progressively removes frosted glass completely
+          glassLayerRef.current.style.opacity = String(
+            Math.max(0, (1 - scrollReveal) * (inPortraitZoneRef.current ? 0 : 0.96))
           );
-          mediaLayerRef.current.style.maskImage = revealMask;
-          mediaLayerRef.current.style.webkitMaskImage = revealMask;
-
-          glassLayerRef.current.style.opacity = String(Math.max(0, 1 - glassFade));
-          glassLayerRef.current.style.maskImage = "none";
-          glassLayerRef.current.style.webkitMaskImage = "none";
-        } else if (px >= 0) {
-          const cx = px * 100;
-          const oL = Math.max(0, cx - clearHalfPct - featherPct).toFixed(2);
-          const iL = Math.max(0, cx - clearHalfPct).toFixed(2);
-          const iR = Math.min(100, cx + clearHalfPct).toFixed(2);
-          const oR = Math.min(100, cx + clearHalfPct + featherPct).toFixed(2);
-
-          // Portrait visible inside clear center, feathered smoothly outward
-          const portraitMask = `linear-gradient(90deg, transparent 0%, transparent ${oL}%, #000 ${iL}%, #000 ${iR}%, transparent ${oR}%, transparent 100%)`;
-          mediaLayerRef.current.style.opacity = "1";
-          mediaLayerRef.current.style.maskImage = portraitMask;
-          mediaLayerRef.current.style.webkitMaskImage = portraitMask;
-
-          // Seamless frosted glass parts inversely over the exact same horizontal band
-          const glassMask = `linear-gradient(90deg, #000 0%, #000 ${oL}%, transparent ${iL}%, transparent ${iR}%, #000 ${oR}%, #000 100%)`;
-          glassLayerRef.current.style.opacity = "1";
-          glassLayerRef.current.style.maskImage = glassMask;
-          glassLayerRef.current.style.webkitMaskImage = glassMask;
         } else {
-          // 100% concealed portrait behind seamless opaque frosted glass
-          mediaLayerRef.current.style.opacity = "0";
-          glassLayerRef.current.style.opacity = "1";
-          glassLayerRef.current.style.maskImage = "none";
-          glassLayerRef.current.style.webkitMaskImage = "none";
+          // Default State (0.96 frosted glass) vs Cursor Inside Portrait Area (0 = full reveal)
+          glassLayerRef.current.style.opacity = inPortraitZoneRef.current ? "0" : "0.96";
         }
       }
 
@@ -268,10 +210,6 @@ export function Hero() {
         v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration - 0.002 : 9.983;
       pendingTimeRef.current = Math.min(maxDur, frameIndex / VIDEO_FPS);
       seekVideoToLatest();
-
-      if (needsMoreFrames) {
-        rafRef.current = requestAnimationFrame(applyFrame);
-      }
     };
 
     const scheduleFrame = () => {
@@ -292,14 +230,32 @@ export function Hero() {
 
     const onPointerMove = (e: MouseEvent) => {
       if (window.matchMedia("(pointer: coarse)").matches) return;
-      if (progressRef.current >= 0.08) return;
-      pointerXRef.current = e.clientX / Math.max(1, metricsRef.current.vw);
-      scheduleFrame();
+      if (progressRef.current >= 0.15) return;
+      const nx = e.clientX / Math.max(1, metricsRef.current.vw);
+      const inside = nx >= PORTRAIT_ZONE_MIN_X && e.clientY <= window.innerHeight;
+      if (inPortraitZoneRef.current !== inside) {
+        inPortraitZoneRef.current = inside;
+        scheduleFrame();
+      }
+    };
+
+    const onTouch = (e: TouchEvent) => {
+      if (progressRef.current >= 0.15) return;
+      const t = e.touches[0];
+      if (!t) return;
+      const nx = t.clientX / Math.max(1, metricsRef.current.vw);
+      const inside = nx >= PORTRAIT_ZONE_MIN_X;
+      if (inPortraitZoneRef.current !== inside) {
+        inPortraitZoneRef.current = inside;
+        scheduleFrame();
+      }
     };
 
     const onPointerLeave = () => {
-      pointerXRef.current = -1;
-      scheduleFrame();
+      if (inPortraitZoneRef.current) {
+        inPortraitZoneRef.current = false;
+        scheduleFrame();
+      }
     };
 
     const onVisChange = () => {
@@ -321,7 +277,8 @@ export function Hero() {
       },
       { threshold: 0 }
     );
-    if (heroRef.current) io.observe(heroRef.current);
+    const heroEl = heroRef.current;
+    if (heroEl) io.observe(heroEl);
 
     const vEl = videoRef.current;
     vEl?.addEventListener("seeked", seekVideoToLatest);
@@ -329,6 +286,9 @@ export function Hero() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("mousemove", onPointerMove, { passive: true });
+    heroEl?.addEventListener("touchstart", onTouch, { passive: true });
+    heroEl?.addEventListener("touchmove", onTouch, { passive: true });
+    heroEl?.addEventListener("touchend", onPointerLeave, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
     window.addEventListener("blur", onPointerLeave);
     document.addEventListener("visibilitychange", onVisChange);
@@ -338,6 +298,9 @@ export function Hero() {
       vEl?.removeEventListener("seeked", seekVideoToLatest);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onPointerMove);
+      heroEl?.removeEventListener("touchstart", onTouch);
+      heroEl?.removeEventListener("touchmove", onTouch);
+      heroEl?.removeEventListener("touchend", onPointerLeave);
       document.removeEventListener("mouseleave", onPointerLeave);
       window.removeEventListener("blur", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisChange);
@@ -427,11 +390,11 @@ export function Hero() {
           }}
         />
 
-        {/* LAYER 2: V10 All-Intra 60 FPS Video + Poster (smooth fade on cursor exit) */}
+        {/* LAYER A: Full-Resolution Cinematic Portrait Video (stationary underneath glass) */}
         <div
           ref={mediaLayerRef}
-          style={{ opacity: 0 }}
-          className="pointer-events-none absolute inset-0 z-10 overflow-hidden transition-opacity duration-250 ease-out"
+          style={{ opacity: 1 }}
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
         >
           <Image
             src="/animations/portrait-v8/desktop/frame-0000.webp"
@@ -448,7 +411,7 @@ export function Hero() {
           {!reducedMotion && !videoError && (
             <video
               ref={videoRef}
-              src="/videos/portrait_scroll_60fps_v10.mp4"
+              src="/videos/portrait_scroll_60fps_v11.mp4"
               poster="/animations/portrait-v8/desktop/frame-0000.webp"
               muted
               playsInline
@@ -492,18 +455,19 @@ export function Hero() {
           />
         </div>
 
-        {/* LAYER 3: ONE Continuous Seamless Opaque Frosted-Glass Surface (zero vertical lines!) */}
+        {/* LAYER B: Pre-rendered Seamless Frosted-Glass Surface (zero backdrop-filter GPU readback!) */}
         <div
           ref={glassLayerRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-250 ease-out"
+          className="pointer-events-none absolute inset-0 z-20 will-change-[opacity] transition-opacity duration-[380ms] ease-out"
           style={{
+            opacity: 0.96,
             background: [
-              "radial-gradient(58% 68% at 18% 46%, rgba(8, 127, 140, 0.34), transparent 72%)",
-              "radial-gradient(56% 68% at 78% 48%, rgba(244, 117, 53, 0.28), transparent 70%)",
-              "radial-gradient(60% 60% at 50% 50%, rgba(16, 18, 25, 0.48), transparent 80%)",
-              "radial-gradient(110% 110% at 50% 50%, transparent 55%, rgba(8, 10, 16, 0.65) 100%)",
-              "rgba(12, 15, 22, 0.88)",
+              "radial-gradient(58% 68% at 18% 46%, rgba(8, 127, 140, 0.40), transparent 72%)",
+              "radial-gradient(56% 68% at 78% 48%, rgba(244, 117, 53, 0.34), transparent 70%)",
+              "radial-gradient(60% 60% at 50% 50%, rgba(16, 18, 25, 0.56), transparent 80%)",
+              "radial-gradient(110% 110% at 50% 50%, transparent 55%, rgba(8, 10, 16, 0.68) 100%)",
+              "rgba(11, 14, 21, 0.94)",
             ].join(", "),
           }}
         >
@@ -535,13 +499,14 @@ export function Hero() {
               </span>
             </h1>
 
-            <div className="max-w-xl space-y-2 text-sm sm:text-base leading-relaxed text-[#F5F3EA]/80">
+            <div className="max-w-xl space-y-2 text-sm sm:text-base leading-relaxed text-[#F5F3EA]/85">
               <p>
-                Building intelligent software, secure systems and real-world
-                digital experiences.
+                Full-Stack Developer &amp; Computer Science Engineer building
+                production AI, cybersecurity, and real-time systems &mdash;
+                including VenueVerse, serving 200+ registered users.
               </p>
               <p className="font-mono text-xs text-[#F47736]/90">
-                Move your cursor to reveal the portrait &mdash; scroll to explore.
+                Move your cursor to part the glass &mdash; scroll to explore.
               </p>
             </div>
           </div>
